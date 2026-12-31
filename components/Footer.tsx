@@ -51,6 +51,8 @@ const Footer = () => {
 
   if (shouldHideHeader) return null;
 
+  const currentYear = new Date().getFullYear();
+
   return (
     <footer
       className="bg-[#0D1140] text-gray-200"
@@ -202,7 +204,7 @@ const Footer = () => {
       <div className="border-t border-gray-200 py-6 bg-black">
         <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between text-[12px] gap-4">
           <p className="text-[12px] font-light">
-            © TechEdu Solution, <span id="year"></span><script>document.getElementById("year").textContent = new Date().getFullYear();</script>. All rights reserved.
+            © TechEdu Solution, {currentYear}. All rights reserved.
           </p>
 
           <nav aria-label="Legal Links" className="flex gap-4 font-light">
