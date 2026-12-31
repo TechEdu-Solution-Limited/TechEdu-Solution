@@ -202,7 +202,7 @@ const Footer = () => {
       <div className="border-t border-gray-200 py-6 bg-black">
         <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between text-[12px] gap-4">
           <p className="text-[12px] font-light">
-            © TechEdu Solution, 2025. All rights reserved.
+            © TechEdu Solution, <span id="year"></span><script>document.getElementById("year").textContent = new Date().getFullYear();</script>. All rights reserved.
           </p>
 
           <nav aria-label="Legal Links" className="flex gap-4 font-light">
