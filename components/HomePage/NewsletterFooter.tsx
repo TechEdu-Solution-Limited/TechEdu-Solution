@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 
 export default function NewsletterFooter() {
   return (
@@ -40,6 +41,7 @@ export default function NewsletterFooter() {
               placeholder="Enter your email"
               className="w-full sm:flex-1 px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            <LegalNoticeLinks />
             <button
               type="submit"
               className="bg-[#0D1140] text-white px-6 py-2 rounded-md hover:bg-blue-700 transition"

@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 
 function PrivacyPage() {
   return (
@@ -12,6 +13,7 @@ function PrivacyPage() {
         </CardHeader>
         <CardContent>
           <p>Manage your data and privacy settings here.</p>
+          <LegalNoticeLinks includeTerms className="mt-3 text-sm text-gray-700" />
           {/* Placeholder for privacy settings */}
         </CardContent>
       </Card>

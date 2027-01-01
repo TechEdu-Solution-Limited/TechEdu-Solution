@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
@@ -1340,6 +1341,7 @@ export default function CheckoutPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Checkout</CardTitle>
+                <LegalNoticeLinks includeTerms />
               </CardHeader>
               <CardContent>
                 <div className="flex items-start gap-4">

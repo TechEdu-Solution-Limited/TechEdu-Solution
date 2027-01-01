@@ -85,6 +85,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 
 interface Job {
   id: string;
@@ -704,6 +705,7 @@ export default function SingleJobPage({
                   </div>
                 </div>
 
+                <LegalNoticeLinks includeTerms />
                 <div className="flex gap-3">
                   <Button
                     onClick={handleApply}

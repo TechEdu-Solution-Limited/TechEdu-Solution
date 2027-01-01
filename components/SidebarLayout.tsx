@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import LegalNavigation from "@/components/legal/LegalNavigation";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Sidebar,
@@ -248,6 +249,7 @@ export default function SidebarLayout({
           </SidebarContent>
 
           <SidebarFooter className="border-t border-border py-4 flex flex-col gap-2">
+            <LegalNavigation className="text-muted-foreground" />
             <Link href="/dashboard/settings">
               <Button
                 variant="ghost"

@@ -66,11 +66,11 @@ export default function Step7ConsentReferral({
         />
         <span>
           Agree to{" "}
-          <Link href="/terms" className="underline text-[#011F72]">
+          <Link href="/terms-conditions" target="_blank" rel="noopener noreferrer" className="underline text-[#011F72]">
             Terms
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" className="underline text-[#011F72]">
+          <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline text-[#011F72]">
             Privacy Policy
           </Link>
         </span>

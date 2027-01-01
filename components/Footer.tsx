@@ -12,6 +12,7 @@ import {
 import { FaFacebookSquare } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { disableHeaderWithFooter } from "@/utils/disableHeaderWithFooter";
+import LegalNavigation from "@/components/legal/LegalNavigation";
 
 const Footer = () => {
   const pathname = usePathname();
@@ -49,7 +50,14 @@ const Footer = () => {
     console.log("Footer - shouldHideHeader:", shouldHideHeader);
   }
 
-  if (shouldHideHeader) return null;
+  // Auth and checkout intentionally omit the full footer; retain legal access.
+  if (shouldHideHeader) {
+    return (
+      <footer className="px-4 py-3 border-t border-gray-200 bg-white text-gray-700">
+        <LegalNavigation className="justify-center" />
+      </footer>
+    );
+  }
 
   const currentYear = new Date().getFullYear();
 
@@ -75,7 +83,7 @@ const Footer = () => {
             strategic career planning to help you achieve your goals with
             confidence.
           </p>
-          <div className="mt-6 max-w-[90%] text-sm font-light leading-relaxed text-gray-200">
+          <div id="registered-company-information" className="mt-6 max-w-[90%] text-sm font-light leading-relaxed text-gray-200 scroll-mt-24">
             <p className="font-semibold text-white">TechEdu Solution Ltd</p>
             <p>Registered in England and Wales, company number 16449329.</p>
             <address className="mt-2 not-italic">
@@ -227,6 +235,12 @@ const Footer = () => {
               className="hover:text-white hover:underline focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white border-l-2 border-gray-200 pl-4"
             >
               Privacy Policy
+            </Link>
+            <Link
+              href="/copyright-and-licensing"
+              className="hover:text-white hover:underline focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white border-l-2 border-gray-200 pl-4"
+            >
+              Copyright &amp; Licensing
             </Link>
           </nav>
 

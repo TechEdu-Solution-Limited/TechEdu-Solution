@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import {
   Dialog,
   DialogContent,
@@ -361,6 +362,7 @@ export default function FreeBookingModal({
               />
             </div>
 
+            <LegalNoticeLinks includeTerms />
             {/* Submit Button */}
             <div className="flex gap-4 pt-4">
               <Button
