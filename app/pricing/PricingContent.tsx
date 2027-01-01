@@ -422,7 +422,7 @@ export default function PricingContent({ tab }: { tab: TabType }) {
               <p className="flex items-center gap-2">
                 <MdEmail size={28} className="text-[#011F72] flex-shrink-0" />
                 <Link
-                  href="mailto:contact@techedusolution.com"
+                  href="mailto:info@techedusolution.com"
                   className="text-[1rem] text-black font-medium hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-300 ease-in-out"
                 >
                   info@techedusolution.com
@@ -434,10 +434,9 @@ export default function PricingContent({ tab }: { tab: TabType }) {
               {[
                 {
                   text: "Book a Free Discovery Call",
-                  href: "/contact",
+                  href: "/free-consultation",
                 },
-                { text: "Browse FAQs", href: "/about" },
-                { text: "Chat With Us", href: "/contact" },
+                { text: "Contact Us", href: "/contact" },
               ].map((item, idx) => (
                 <Link
                   key={idx}

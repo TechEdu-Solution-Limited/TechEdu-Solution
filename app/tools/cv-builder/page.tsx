@@ -499,7 +499,7 @@ const page = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <Link
-                href="/tools/cv-builder/#rate-my-cv"
+                href="/tools/cv-builder#rate-my-cv"
                 className="bg-[#0D1140] hover:bg-blue-700 text-white text-center px-3 py-4 rounded text-[1rem] font-medium transition"
               >
                 AI Rate My CV for Free
@@ -723,8 +723,8 @@ const page = () => {
           {[
             {
               title: "Have an existing CV you want reviewed?",
-              linkTitle: "Upload My CV for Feedback →",
-              href: "#",
+              linkTitle: "Explore CV Feedback Options →",
+              href: "#rate-my-cv",
             },
             {
               title: "Need career coaching alongside your resume?",

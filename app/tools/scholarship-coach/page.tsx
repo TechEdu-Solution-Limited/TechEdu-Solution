@@ -161,18 +161,6 @@ const page = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <Link
-                href="#"
-                className="bg-[#0D1140] hover:bg-blue-700 text-white text-center px-3 py-4 rounded text-[1rem] font-medium transition"
-              >
-                Start My Scholarship Strategy
-              </Link>
-              <Link
-                href="#"
-                className="bg-[#0D1140] hover:bg-blue-700 text-white text-center px-3 py-4 rounded text-[1rem] font-medium transition"
-              >
-                View Sample Templates
-              </Link>
-              <Link
                 href="/free-consultation"
                 className="bg-[#0D1140] hover:bg-blue-700 text-white text-center px-3 py-4 rounded text-[1rem] font-medium transition"
               >
@@ -376,16 +364,8 @@ const page = () => {
           </h2>
           {[
             {
-              text: "Upload My SOP for Review →",
-              href: "#",
-            },
-            {
               text: "Book a 1-on-1 Scholarship Strategy Call →",
               href: "/free-consultation",
-            },
-            {
-              text: "Join Our Global Scholars Forum →",
-              href: "#",
             },
           ].map((item, idx) => (
             <Link

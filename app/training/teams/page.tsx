@@ -322,7 +322,7 @@ const page = () => {
           })}
         </div>
         <Link
-          href="/training/certification"
+          href="/training/certifications"
           className="bg-gray-300 hover:text-gray-800 flex justify-center w-fit mx-auto mt-12 text-[#011F72] px-6 py-3 rounded text-[1rem] font-medium transition"
         >
           Learn How Certification Works →
@@ -353,10 +353,10 @@ const page = () => {
               Book a Free Discovery Call →
             </Link>
             <Link
-              href="/free-consultation"
+              href="/training/certifications#faq-heading"
               className="inline-block text-center bg-gray-200 text-[#011F72] font-semibold px-6 py-3 rounded-[10px] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800 hover:bg-gray-300 transition"
             >
-              Explore FAQs →
+              Certification FAQs →
             </Link>
           </div>
         </div>

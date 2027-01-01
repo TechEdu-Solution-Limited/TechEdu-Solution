@@ -8,7 +8,7 @@ import Link from "next/link";
 export default function SmartTools() {
   return (
     <section
-      aria-labelledby="what-we-offer-heading"
+      aria-labelledby="smart-tools-to-accelerate-heading"
       className="bg-gray-100 py-16 px-4 md:px-16 mx-auto"
     >
       <h2
@@ -25,7 +25,7 @@ export default function SmartTools() {
             title: "CV Builder",
             desc: "Drag-and-drop resume creator with export options",
             image: "",
-            url: "#",
+            url: "/tools/cv-builder",
             action: "Try It →",
           },
           {
