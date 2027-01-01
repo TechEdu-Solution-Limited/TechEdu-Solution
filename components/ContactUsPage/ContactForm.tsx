@@ -11,6 +11,14 @@ import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG } from "@/lib/emailjs-config";
 import { CONTACT_MARKETING_TEXT, contactConsentFields } from "@/lib/privacy/contactConsent";
+import {
+  CONTACT_ATTACHMENT_ACCEPT,
+  ContactEmailUnavailableError,
+  createContactSubmissionLock,
+  sendConfiguredContactForm,
+  validateContactAttachment,
+  validateContactFields,
+} from "@/lib/contact/enquiry";
 
 import { safeConsole } from "@/lib/console";
 export default function ContactForm() {
@@ -21,8 +29,35 @@ export default function ContactForm() {
     "idle" | "success" | "error"
   >("idle");
   const [submitMessage, setSubmitMessage] = useState("");
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  const [hasAttachment, setHasAttachment] = useState(false);
+  const submissionLock = useRef(createContactSubmissionLock());
 
   const formRef = useRef<HTMLFormElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const checkAttachment = (input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    const error = validateContactAttachment(file);
+    setHasAttachment(Boolean(file));
+    setAttachmentError(error);
+    input.setCustomValidity(error || "");
+    return !error;
+  };
+
+  const removeAttachment = () => {
+    const input = fileRef.current;
+    if (input) {
+      input.value = "";
+      checkAttachment(input);
+      input.focus();
+    }
+  };
+
+  const showError = (message: string) => {
+    setSubmitStatus("error");
+    setSubmitMessage(message);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -33,14 +68,43 @@ export default function ContactForm() {
       return;
     }
 
+    const form = formRef.current;
+    if (!form) {
+      showError("Contact form is unavailable. Please contact us directly.");
+      return;
+    }
+    if (fileRef.current && !checkAttachment(fileRef.current)) {
+      fileRef.current.reportValidity();
+      return;
+    }
+    if (!form.reportValidity()) return;
+
+    // Read named form controls without changing the actual form EmailJS sends.
+    const value = (name: string) => {
+      const input = form.elements.namedItem(name);
+      return input instanceof HTMLInputElement ||
+        input instanceof HTMLTextAreaElement ||
+        input instanceof HTMLSelectElement ? input.value : "";
+    };
+    const validationError = validateContactFields({
+      user_name: value("user_name"),
+      user_email: value("user_email"),
+      user_phone: value("user_phone"),
+      subject: value("subject"),
+      user_role: value("user_role"),
+      message: value("message"),
+    });
+    if (validationError) {
+      showError(validationError);
+      return;
+    }
+
+    if (!submissionLock.current.acquire()) return;
     setLoading(true);
     setSubmitStatus("idle");
     setSubmitMessage("");
 
     try {
-      const form = formRef.current;
-      if (!form) throw new Error("Contact form is unavailable");
-
       // EmailJS serializes the actual form, not a separate FormData instance.
       // Write explicit values (including false) before submission.
       for (const [name, value] of Object.entries(
@@ -53,36 +117,28 @@ export default function ContactForm() {
         input.value = value;
       }
 
-      // Use EmailJS configuration
-      const result = await emailjs.sendForm(
-        EMAILJS_CONFIG.SERVICE_ID!,
-        EMAILJS_CONFIG.TEMPLATE_ID!,
+      await sendConfiguredContactForm(
+        EMAILJS_CONFIG,
         form,
-        EMAILJS_CONFIG.PUBLIC_KEY!
+        (serviceId, templateId, form, options) =>
+          emailjs.sendForm(serviceId, templateId, form, options)
       );
 
-      if (result.status === 200) {
-        setSubmitStatus("success");
-        setSubmitMessage(
-          "Message sent successfully! We'll get back to you soon."
-        );
-
-        // Reset form
-        if (formRef.current) {
-          formRef.current.reset();
-          setPrivacyAcknowledged(false);
-          setMarketingOptIn(false);
-        }
-      } else {
-        throw new Error("Failed to send message");
-      }
+      // A successful provider response confirms the request, not inbox delivery.
+      setSubmitStatus("success");
+      setSubmitMessage("Your enquiry has been submitted. We'll get back to you soon.");
+      form.reset();
+      if (fileRef.current) checkAttachment(fileRef.current);
+      setPrivacyAcknowledged(false);
+      setMarketingOptIn(false);
     } catch (error) {
-      safeConsole.error("EmailJS error:", error);
-      setSubmitStatus("error");
-      setSubmitMessage(
-        "Failed to send message. Please try again or contact us directly."
-      );
+      // Do not log enquiry contents, attachment names or provider response data.
+      safeConsole.error("Contact enquiry submission failed.");
+      showError(error instanceof ContactEmailUnavailableError
+        ? error.message
+        : "Failed to send message. Please try again or contact us directly.");
     } finally {
+      submissionLock.current.release();
       setLoading(false);
     }
   };
@@ -98,7 +154,7 @@ export default function ContactForm() {
           {/* Alternative Contact Info */}
           <div className="space-y-6 text-left">
             <div
-              className="w-[400px] h-[350px] bg-white rounded-[8px] flex items-center justify-center"
+              className="w-full max-w-[400px] h-[350px] bg-white rounded-[8px] flex items-center justify-center"
               aria-hidden="true"
             >
               {/* Fixed image container with proper alignment */}
@@ -107,7 +163,7 @@ export default function ContactForm() {
                 alt="Alternative contact visual"
                 width={400}
                 height={450}
-                className="object-contain"
+                className="max-w-full h-auto object-contain"
               />
             </div>
 
@@ -170,6 +226,9 @@ export default function ContactForm() {
           <form
             ref={formRef}
             onSubmit={handleSubmit}
+            method="post"
+            encType="multipart/form-data"
+            aria-busy={loading}
             className="space-y-6"
             aria-label="Contact form"
           >
@@ -220,8 +279,7 @@ export default function ContactForm() {
                   id="phone"
                   name="user_phone"
                   placeholder="+44 78 4882 9768"
-                  pattern="[0-9\s+()-]*"
-                  title="Please enter a valid UK phone number"
+                  title="Use digits, spaces, +, parentheses or hyphens."
                   className="mt-1 block w-full rounded-[8px] bg-gray-200 border border-gray-300 p-2 shadow-sm focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
@@ -299,13 +357,28 @@ export default function ContactForm() {
               <input
                 type="file"
                 id="file"
+                ref={fileRef}
                 name="user_file"
-                accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png"
+                accept={CONTACT_ATTACHMENT_ACCEPT}
+                onChange={(event) => checkAttachment(event.currentTarget)}
+                aria-invalid={Boolean(attachmentError)}
+                aria-describedby={attachmentError ? "attachment-help attachment-error" : "attachment-help"}
                 className="mt-1 block w-full text-sm text-gray-700 bg-gray-200 file:border file:border-gray-300 file:rounded file:px-4 file:py-2 file:bg-gray-50 hover:file:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="mt-1 text-sm text-gray-500">
+              <p id="attachment-help" className="mt-1 text-sm text-gray-500">
                 Accepted formats: PDF, DOC, DOCX, TXT, JPG, PNG (Max 5MB)
               </p>
+              {attachmentError && (
+                <p id="attachment-error" role="alert" className="mt-1 text-sm text-red-700">
+                  {attachmentError}
+                </p>
+              )}
+              {hasAttachment && (
+                <button type="button" onClick={removeAttachment} disabled={loading}
+                  className="mt-2 text-sm font-medium text-blue-700 underline disabled:opacity-50">
+                  Remove attachment
+                </button>
+              )}
             </div>
 
             <input type="hidden" name="privacy_acknowledged" />
@@ -372,16 +445,21 @@ export default function ContactForm() {
             </button>
             {/* Submit Status Messages */}
             {submitStatus === "success" && (
-              <div className="p-4 bg-green-50 border border-green-200 rounded-[10px] flex items-center gap-3">
+              <div role="status" className="p-4 bg-green-50 border border-green-200 rounded-[10px] flex items-center gap-3">
                 <CheckCircle className="w-5 h-5 text-green-600" />
                 <p className="text-green-800 font-medium">{submitMessage}</p>
               </div>
             )}
 
             {submitStatus === "error" && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-[10px] flex items-center gap-3">
+              <div role="alert" className="p-4 bg-red-50 border border-red-200 rounded-[10px] flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 text-red-600" />
-                <p className="text-red-800 font-medium">{submitMessage}</p>
+                <div className="text-red-800 font-medium">
+                  <p>{submitMessage}</p>
+                  <Link href="mailto:info@techedusolution.com" className="text-sm underline">
+                    Email info@techedusolution.com
+                  </Link>
+                </div>
               </div>
             )}
           </form>
