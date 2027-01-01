@@ -62,21 +62,23 @@ export default function RecruiterStep6TermsConsent({
                 htmlFor="agreeToTerms"
                 className="text-sm font-normal cursor-pointer"
               >
-                I agree to the Terms and Conditions *
+                I agree to the Terms and Conditions and have read the Privacy Policy *
               </Label>
               <p className="text-xs text-gray-600">
                 By checking this box, you agree to our{" "}
                 <Link
                   href="/terms-conditions"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-blue-600 hover:underline"
                 >
                   Terms and Conditions
                 </Link>{" "}
-                and{" "}
+                and confirm that you have read our{" "}
                 <Link
                   href="/privacy-policy"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-blue-600 hover:underline"
                 >
                   Privacy Policy

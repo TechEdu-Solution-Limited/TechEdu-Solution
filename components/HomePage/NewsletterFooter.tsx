@@ -32,22 +32,27 @@ export default function NewsletterFooter() {
             Subscribe to our Newsletter
           </h2>
           <p className="mb-6 text-gray-600">
-            Stay updated with our latest services, tips, and news. Enter your
-            email to subscribe.
+            Stay updated with our latest services, tips, and news.
           </p>
-          <form className="flex flex-col gap-4">
+          <form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()} aria-describedby="newsletter-status">
             <input
               type="email"
+              aria-label="Email address"
               placeholder="Enter your email"
+              disabled
               className="w-full sm:flex-1 px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <LegalNoticeLinks />
             <button
               type="submit"
-              className="bg-[#0D1140] text-white px-6 py-2 rounded-md hover:bg-blue-700 transition"
+              disabled
+              className="bg-[#0D1140] text-white px-6 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Subscribe
             </button>
+            <p id="newsletter-status" className="text-sm text-gray-700">
+              Newsletter subscriptions are temporarily unavailable.
+            </p>
           </form>
         </div>
       </section>

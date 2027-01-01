@@ -64,7 +64,7 @@ export default function Step6TermsConsent({
                 htmlFor="agreeToTerms"
                 className="text-base font-medium cursor-pointer"
               >
-                I agree to the Terms and Conditions *
+                I agree to the Terms and Conditions and have read the Privacy Policy *
               </Label>
               <p className="text-sm text-gray-600 mt-1">
                 By checking this box, you agree to our{" "}
@@ -72,14 +72,16 @@ export default function Step6TermsConsent({
                   href="/terms-conditions"
                   className="text-blue-600 hover:underline"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   Terms and Conditions
                 </Link>{" "}
-                and{" "}
+                and confirm that you have read our{" "}
                 <Link
                   href="/privacy-policy"
                   className="text-blue-600 hover:underline"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   Privacy Policy
                 </Link>

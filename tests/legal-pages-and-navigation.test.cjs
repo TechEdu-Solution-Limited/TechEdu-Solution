@@ -59,8 +59,8 @@ test("collection forms include legal links without modifying their submission co
   const links = read("components/legal/LegalNoticeLinks.tsx");
   assert.match(links, /href="\/privacy-policy" target="_blank" rel="noopener noreferrer"/);
   assert.match(links, /href="\/terms-conditions" target="_blank" rel="noopener noreferrer"/);
+  assert.match(read("components/ContactUsPage/ContactForm.tsx"), /href="\/privacy-policy" target="_blank" rel="noopener noreferrer"/);
   for (const form of [
-    "components/ContactUsPage/ContactForm.tsx",
     "components/HomePage/NewsletterFooter.tsx",
     "components/FreeBookingModal.tsx",
     "components/CheckoutPage.tsx",

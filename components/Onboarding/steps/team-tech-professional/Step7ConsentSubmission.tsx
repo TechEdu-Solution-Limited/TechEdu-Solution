@@ -90,11 +90,11 @@ export function Step7ConsentSubmission({
               htmlFor="consentToTerms"
               className="text-sm font-medium text-gray-700"
             >
-              I agree to the Terms and Conditions *
+              I agree to the Terms and Conditions and have read the Privacy Policy *
             </Label>
             <p className="text-xs text-gray-600 mt-1">
-              I have read and agree to the platform's terms of service, privacy
-              policy, and data processing agreements. I understand that my
+              I agree to the platform's terms of service and data processing
+              agreements and confirm that I have read the Privacy Policy. I understand that my
               team's information will be used to provide customized training
               services.
             </p>

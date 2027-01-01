@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { useState, useRef } from "react";
 import { MdEmail } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
@@ -11,10 +10,12 @@ import { IoLocation } from "react-icons/io5";
 import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG } from "@/lib/emailjs-config";
+import { CONTACT_MARKETING_TEXT, contactConsentFields } from "@/lib/privacy/contactConsent";
 
 import { safeConsole } from "@/lib/console";
 export default function ContactForm() {
-  const [agreed, setAgreed] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
@@ -26,9 +27,9 @@ export default function ContactForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!agreed) {
+    if (!privacyAcknowledged) {
       setSubmitStatus("error");
-      setSubmitMessage("Please agree to the data policy before submitting.");
+      setSubmitMessage("Please confirm that you have read the Privacy Policy before submitting.");
       return;
     }
 
@@ -37,25 +38,26 @@ export default function ContactForm() {
     setSubmitMessage("");
 
     try {
-      // Add submission date to form data
-      const formData = new FormData(formRef.current!);
-      formData.append(
-        "submit_date",
-        new Date().toLocaleString("en-GB", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Europe/London",
-        })
-      );
+      const form = formRef.current;
+      if (!form) throw new Error("Contact form is unavailable");
+
+      // EmailJS serializes the actual form, not a separate FormData instance.
+      // Write explicit values (including false) before submission.
+      for (const [name, value] of Object.entries(
+        contactConsentFields(privacyAcknowledged, marketingOptIn, new Date())
+      )) {
+        const input = form.elements.namedItem(name);
+        if (!(input instanceof HTMLInputElement)) {
+          throw new Error("Missing contact consent field: " + name);
+        }
+        input.value = value;
+      }
 
       // Use EmailJS configuration
       const result = await emailjs.sendForm(
         EMAILJS_CONFIG.SERVICE_ID!,
         EMAILJS_CONFIG.TEMPLATE_ID!,
-        formRef.current!,
+        form,
         EMAILJS_CONFIG.PUBLIC_KEY!
       );
 
@@ -68,7 +70,8 @@ export default function ContactForm() {
         // Reset form
         if (formRef.current) {
           formRef.current.reset();
-          setAgreed(false);
+          setPrivacyAcknowledged(false);
+          setMarketingOptIn(false);
         }
       } else {
         throw new Error("Failed to send message");
@@ -305,28 +308,55 @@ export default function ContactForm() {
               </p>
             </div>
 
-            <LegalNoticeLinks />
-            <div className="flex items-center space-x-2">
+            <input type="hidden" name="privacy_acknowledged" />
+            <input type="hidden" name="privacy_acknowledgement_text" />
+            <input type="hidden" name="privacy_notice_url" />
+            <input type="hidden" name="marketing_opt_in" />
+            <input type="hidden" name="marketing_consent_text" />
+            <input type="hidden" name="submit_date" />
+
+            <div className="flex items-start gap-2">
               <input
                 id="agree"
                 name="agree"
                 type="checkbox"
-                checked={agreed}
-                onChange={() => setAgreed(!agreed)}
+                checked={privacyAcknowledged}
+                onChange={(e) => setPrivacyAcknowledged(e.target.checked)}
                 className="h-4 w-4 text-[#011F72] focus:ring-blue-500 border-gray-300 rounded"
-                aria-describedby="agree-description"
                 required
               />
               <label htmlFor="agree" className="text-sm text-gray-700">
-                I agree to TechEdu Solution's data policy *
+                I have read the{" "}
+                <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline text-[#011F72]">
+                  Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+                </Link>{" "}*
               </label>
+            </div>
+
+            <div className="flex items-start gap-2">
+              <input
+                id="marketing-opt-in"
+                type="checkbox"
+                checked={marketingOptIn}
+                onChange={(e) => setMarketingOptIn(e.target.checked)}
+                className="h-4 w-4 mt-0.5 text-[#011F72] focus:ring-blue-500 border-gray-300 rounded"
+                aria-describedby="marketing-opt-in-description"
+              />
+              <div>
+                <label htmlFor="marketing-opt-in" className="text-sm text-gray-700">
+                  {CONTACT_MARKETING_TEXT} (Optional)
+                </label>
+                <p id="marketing-opt-in-description" className="text-xs text-gray-600 mt-1">
+                  You can submit your enquiry without opting in.
+                </p>
+              </div>
             </div>
 
             <button
               type="submit"
-              disabled={loading || !agreed}
+              disabled={loading || !privacyAcknowledged}
               className={`w-full px-6 py-4 text-white font-semibold rounded-[8px] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                loading || !agreed
+                loading || !privacyAcknowledged
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-[#0D1140] hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-0.5"
               }`}
