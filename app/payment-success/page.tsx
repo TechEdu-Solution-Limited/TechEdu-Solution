@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 export default function PaymentSuccess() {
   return (
-    <Suspense>
+    <Suspense fallback={<p role="status" className="p-8 text-center">Checking your payment…</p>}>
       <PaymentSuccessPage />
     </Suspense>
   );

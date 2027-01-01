@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import { safeConsole } from "@/lib/console";
 interface CartContextType {
   cartItems: CartItem[];
+  cartLoaded: boolean;
   addToCart: (item: CartItem) => void;
   removeFromCart: (itemId: string) => void;
   updateCartItem: (itemId: string, updates: Partial<CartItem>) => void;
@@ -109,6 +110,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const value = {
     cartItems,
+    cartLoaded,
     addToCart,
     removeFromCart,
     updateCartItem,
