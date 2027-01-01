@@ -13,6 +13,7 @@ import { FaFacebookSquare } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { disableHeaderWithFooter } from "@/utils/disableHeaderWithFooter";
 import LegalNavigation from "@/components/legal/LegalNavigation";
+import CookieSettingsButton from "@/components/legal/CookieSettingsButton";
 
 const Footer = () => {
   const pathname = usePathname();
@@ -242,6 +243,10 @@ const Footer = () => {
             >
               Copyright &amp; Licensing
             </Link>
+            <Link href="/cookie-policy" className="hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+              Cookie Policy
+            </Link>
+            <CookieSettingsButton className="hover:text-white" />
           </nav>
 
           <nav aria-label="Social Media" className="flex gap-3 ml-4">
