@@ -75,6 +75,14 @@ const Footer = () => {
             strategic career planning to help you achieve your goals with
             confidence.
           </p>
+          <div className="mt-6 max-w-[90%] text-sm font-light leading-relaxed text-gray-200">
+            <p className="font-semibold text-white">TechEdu Solution Ltd</p>
+            <p>Registered in England and Wales, company number 16449329.</p>
+            <address className="mt-2 not-italic">
+              Registered office: Workhere 4, Cavendish Court, South Parade,
+              Doncaster, DN1 2DJ.
+            </address>
+          </div>
         </div>
 
         {/* Company */}
@@ -140,10 +148,10 @@ const Footer = () => {
             </li>
             <li role="listitem">
               <Link
-                href="/career-developement"
+                href="/career-development"
                 className="hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
-                Career Developement
+                Career Development
               </Link>
             </li>
             <li role="listitem">
@@ -204,10 +212,10 @@ const Footer = () => {
       <div className="border-t border-gray-200 py-6 bg-black">
         <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between text-[12px] gap-4">
           <p className="text-[12px] font-light">
-            © TechEdu Solution, {currentYear}. All rights reserved.
+            © {currentYear} TechEdu Solution Ltd. All rights reserved.
           </p>
 
-          <nav aria-label="Legal Links" className="flex gap-4 font-light">
+          <nav aria-label="Legal Links" className="flex flex-wrap justify-center gap-4 font-light">
             <Link
               href="/terms-conditions"
               className="hover:text-white hover:underline focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
@@ -219,12 +227,6 @@ const Footer = () => {
               className="hover:text-white hover:underline focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white border-l-2 border-gray-200 pl-4"
             >
               Privacy Policy
-            </Link>
-            <Link
-              href="#"
-              className="hover:text-white hover:underline focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white border-l-2 border-gray-200 pl-4"
-            >
-              FAQs
             </Link>
           </nav>
 

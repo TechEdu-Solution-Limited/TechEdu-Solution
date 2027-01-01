@@ -16,6 +16,20 @@ const nextConfig = {
   // Remove static export to allow API routes
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
+  async redirects() {
+    return [
+      {
+        source: "/career-developement",
+        destination: "/career-development",
+        permanent: true,
+      },
+      {
+        source: "/career-developement/",
+        destination: "/career-development",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;
