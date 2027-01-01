@@ -34,6 +34,8 @@ import { getCurrencySymbol } from "@/lib/constants/currencies";
 import { teamFetcher } from "@/utils/teamFetcher";
 import { number } from "framer-motion";
 import Link from "next/link";
+import CorporateServicePrice from "@/components/CorporateServicePrice";
+import { getCorporatePricePresentation, CORPORATE_ENQUIRY_HREF, DIAGNOSTIC_PENDING_TEXT } from "@/lib/pricing/corporatePresentation";
 
 interface CatalogPageProps {
   productType?: string;
@@ -457,6 +459,8 @@ export default function CatalogPage({
   const handleAddToCart = (product: Product, event: React.MouseEvent) => {
     event.stopPropagation();
 
+    if (getCorporatePricePresentation(product)?.kind === "enquiry") return;
+
     // Check if product requires teamTechProfessional role
     if (requiresTeamTechProfessional(product)) {
       const userRole = userData?.role;
@@ -799,6 +803,9 @@ export default function CatalogPage({
             {/* Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {products.map((product) => {
+                const corporatePrice = getCorporatePricePresentation(product);
+                const enquiryOnly = corporatePrice?.kind === "enquiry";
+                const hideDescription = corporatePrice?.kind === "enquiry" && corporatePrice.hideDescription;
                 const effectiveDiscount =
                   product.pricing?.discountPercentage ||
                   product.discountPercentage ||
@@ -817,7 +824,7 @@ export default function CatalogPage({
                 );
 
                 const plainDescription = stripHtml(
-                  product.description || ""
+                  hideDescription ? DIAGNOSTIC_PENDING_TEXT : product.description || ""
                 );
                 const shortDescription =
                   plainDescription.length > 200
@@ -832,6 +839,7 @@ export default function CatalogPage({
                       const origin = e.target as HTMLElement;
                       if (
                         origin.closest("button[data-add-to-cart]") ||
+                        origin.closest("a[data-enquiry-link]") ||
                         origin.closest("svg")
                       )
                         return;
@@ -854,7 +862,7 @@ export default function CatalogPage({
                         fill
                         className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                       />
-                      {effectiveDiscount > 0 && (
+                      {!enquiryOnly && effectiveDiscount > 0 && (
                         <span className="absolute top-2 right-2 bg-gradient-to-r from-yellow-500 to-amber-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow">
                           -{effectiveDiscount}%
                         </span>
@@ -898,15 +906,19 @@ export default function CatalogPage({
                             {product.sessionType}
                           </span>
                         ) : null}
-                        <span className="bg-purple-100 text-purple-800 text-xs px-2 py-0.5 rounded-full">
-                          {product.pricing?.model || ""}
-                        </span>
+                        {!enquiryOnly && (
+                          <span className="bg-purple-100 text-purple-800 text-xs px-2 py-0.5 rounded-full">
+                            {product.pricing?.model || ""}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-start justify-between mt-auto">
                         <div className="flex flex-col items-start gap-1">
                           <div className="flex items-baseline gap-1">
-                            {displayAmount === 0 ? (
+                            {corporatePrice ? (
+                              <CorporateServicePrice presentation={corporatePrice} amount={displayAmount} originalAmount={originalAmount} discount={effectiveDiscount} currency={product.currency || product.pricing?.currency || "gbp"} />
+                            ) : displayAmount === 0 ? (
                               <span className="text-lg font-bold text-green-600">
                                 Free
                               </span>
@@ -966,13 +978,18 @@ export default function CatalogPage({
                             )}
                           </div>
 
-                          {isVolume(product.pricing as Pricing) && (
+                          {corporatePrice?.kind === "amount" && product.pricing?.model === "subscription" && (
+                            <span className="text-xs text-gray-500">
+                              {(product.pricing as any)?.autoRenew === false ? "No renewal" : `Auto-renews every ${product.pricing.intervalCount || 1} ${product.pricing.interval || "month"}${(product.pricing.intervalCount || 1) > 1 ? "s" : ""}`}
+                            </span>
+                          )}
+                          {!enquiryOnly && isVolume(product.pricing as Pricing) && (
                             <span className="text-xs text-gray-500">
                               team total for {qtyMultiplier} persons (members +
                               admin)
                             </span>
                           )}
-                          {isStairstep(product.pricing as Pricing) && (
+                          {!enquiryOnly && isStairstep(product.pricing as Pricing) && (
                             <span className="text-xs text-gray-500">
                               flat band picked by {membersCount} member(s)
                             </span>
@@ -981,7 +998,9 @@ export default function CatalogPage({
                       </div>
 
                       <div className="flex gap-2 mt-4">
-                        {isInCart(product._id) ? (
+                        {enquiryOnly ? (
+                          <Link href={CORPORATE_ENQUIRY_HREF} data-enquiry-link className="w-full rounded-[10px] bg-blue-600 px-4 py-2 text-center text-white font-medium hover:bg-blue-700">Enquire now</Link>
+                        ) : isInCart(product._id) ? (
                           <Button
                             className="bg-green-500 hover:bg-green-600 rounded-[10px] text-white px-4 py-2 w-full"
                             disabled
