@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getApiRequest } from "@/lib/apiFetch";
 import type { Product } from "@/types/product";
 import ProductPageClient from "./ProductPageClient";
+import { getCorporatePricePresentation, DIAGNOSTIC_PENDING_TEXT } from "@/lib/pricing/corporatePresentation";
 
 const BASE_URL = "https://techedusolution.com";
 
@@ -41,6 +42,9 @@ function buildProductJsonLd(product: Product) {
     : `${BASE_URL}${imagePath}`;
   const url = `${BASE_URL}/training/catalog/${product.slug}`;
 
+  const presentation = getCorporatePricePresentation(product);
+  const enquiryOnly = presentation?.kind === "enquiry";
+  const hideDescription = presentation?.kind === "enquiry" && presentation.hideDescription;
   const price =
     (product.pricing?.basePrice as number | undefined) ??
     (typeof product.price === "number" ? product.price : 0);
@@ -50,7 +54,7 @@ function buildProductJsonLd(product: Product) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.service,
-    description: product.seoDescription || product.description,
+    description: hideDescription ? DIAGNOSTIC_PENDING_TEXT : product.seoDescription || product.description,
     image: [imageUrl],
     sku: product._id,
     brand: {
@@ -61,7 +65,7 @@ function buildProductJsonLd(product: Product) {
       product.productCategoryTitle ||
       product.category ||
       "Training & Certification",
-    offers: {
+    ...(!enquiryOnly && { offers: {
       "@type": "Offer",
       url,
       priceCurrency: currency,
@@ -69,7 +73,7 @@ function buildProductJsonLd(product: Product) {
       availability: product.enabled
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-    },
+    } }),
   };
 }
 
@@ -91,11 +95,13 @@ export async function generateMetadata({
     };
   }
 
+  const presentation = getCorporatePricePresentation(product);
+  const hideDescription = presentation?.kind === "enquiry" && presentation.hideDescription;
   const title =
-    product.seoTitle ||
+    (!hideDescription && product.seoTitle) ||
     `${product.service} | Training & Certification | TechEdu Solution`;
 
-  const rawDescription = product.seoDescription || product.description || "";
+  const rawDescription = hideDescription ? DIAGNOSTIC_PENDING_TEXT : product.seoDescription || product.description || "";
   const description =
     rawDescription.length > 155
       ? `${rawDescription.slice(0, 152)}...`

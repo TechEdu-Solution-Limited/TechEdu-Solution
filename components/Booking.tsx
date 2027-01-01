@@ -1,6 +1,8 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
+import Link from "next/link";
+import { isDiagnosticPricePending, CORPORATE_ENQUIRY_HREF, DIAGNOSTIC_PENDING_TEXT } from "@/lib/pricing/corporatePresentation";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,6 +76,10 @@ export default function BookingPage() {
   // Product data state
   const [productData, setProductData] = useState<any>(null);
   const [loadingProduct, setLoadingProduct] = useState(false);
+  const bookingProduct = productData?.data ?? productData;
+  const diagnosticPricePending = isDiagnosticPricePending({
+    productType: productType ?? undefined, title: productName ?? undefined,
+  }) || (bookingProduct && isDiagnosticPricePending(bookingProduct));
 
   // Form state
   const [formData, setFormData] = useState({
@@ -427,6 +433,10 @@ export default function BookingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (diagnosticPricePending) {
+      toast.info(DIAGNOSTIC_PENDING_TEXT);
+      return;
+    }
     setLoading(true);
 
     try {
@@ -647,6 +657,16 @@ export default function BookingPage() {
       setLoading(false);
     }
   };
+
+  if (diagnosticPricePending) {
+    return (
+      <section className="mx-auto max-w-xl px-4 py-24 text-center">
+        <h1 className="text-2xl font-bold text-[#0D1140]">AI Decision Gap Diagnostic</h1>
+        <p className="my-4 text-gray-700">{DIAGNOSTIC_PENDING_TEXT}</p>
+        <Link href={CORPORATE_ENQUIRY_HREF} className="inline-block rounded-lg bg-blue-600 px-4 py-2 text-white">Enquire now</Link>
+      </section>
+    );
+  }
 
   if (!productId || !productName || !productType) {
     return (

@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { CartItem } from "@/types/cart";
+import { isDiagnosticPricePending } from "@/lib/pricing/corporatePresentation";
+import { toast } from "react-toastify";
 
 import { safeConsole } from "@/lib/console";
 interface CartContextType {
@@ -30,7 +32,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const savedCart = localStorage.getItem("cart");
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
-        if (Array.isArray(parsed)) setCartItems(parsed);
+        if (Array.isArray(parsed)) {
+          const available = parsed.filter((item: CartItem) => !isDiagnosticPricePending(item));
+          if (available.length !== parsed.length) {
+            toast.info("The AI Decision Gap Diagnostic was removed from your basket while its pricing is being updated.", { toastId: "diagnostic-price-pending" });
+          }
+          setCartItems(available);
+        }
       }
     } catch (error) {
       safeConsole.error("Error loading cart from localStorage:", error);
@@ -52,6 +60,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [cartItems, cartLoaded]);
 
   const addToCart = (item: CartItem) => {
+    if (isDiagnosticPricePending(item)) {
+      toast.info("Please contact us for updated AI Decision Gap Diagnostic pricing.", { toastId: "diagnostic-price-pending" });
+      return;
+    }
     setCartItems((prev) => {
       // Check if item already exists in cart
       const existingItem = prev.find((cartItem) => cartItem.id === item.id);

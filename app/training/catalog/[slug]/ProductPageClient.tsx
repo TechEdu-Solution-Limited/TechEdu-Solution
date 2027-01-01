@@ -2,6 +2,9 @@
 
 import React, { useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import CorporateServicePrice from "@/components/CorporateServicePrice";
+import { getCorporatePricePresentation, CORPORATE_ENQUIRY_HREF, DIAGNOSTIC_PENDING_TEXT } from "@/lib/pricing/corporatePresentation";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import type { CartItem } from "@/types/cart";
@@ -162,6 +165,9 @@ interface ProductPageClientProps {
 
 export default function ProductPageClient({ product }: ProductPageClientProps) {
   const { addToCart, isInCart } = useCart();
+  const corporatePrice = getCorporatePricePresentation(product);
+  const enquiryOnly = corporatePrice?.kind === "enquiry";
+  const hideDescription = corporatePrice?.kind === "enquiry" && corporatePrice.hideDescription;
   const { members, fetchTeamData } = teamFetcher();
 
   const membersCount = Math.max(0, members?.length || 0); // excludes admin
@@ -200,6 +206,7 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
   );
 
   const handleEnroll = () => {
+    if (enquiryOnly) return;
     // Check if product requires booking
     const requiresBooking =
       product.requiresBooking || product.isBookableService || false;
@@ -392,12 +399,14 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             {product.service}
           </h1>
-          <p className="text-gray-700 text-lg mb-2">
+          {hideDescription ? (
+            <p className="text-gray-700 text-lg mb-2">{DIAGNOSTIC_PENDING_TEXT}</p>
+          ) : (
             <div
               className="prose prose-slate max-w-none text-slate-700 leading-relaxed"
               dangerouslySetInnerHTML={{ __html: product.description }}
             />
-          </p>
+          )}
 
           <div className="flex flex-wrap gap-2 mb-2">
             <span className="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full">
@@ -434,6 +443,10 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
           <div className="flex items-start justify-between mt-auto">
             <div className="flex flex-col items-start gap-1">
               <div className="flex items-baseline gap-1">
+                {corporatePrice ? (
+                  <CorporateServicePrice presentation={corporatePrice} amount={displayAmount} originalAmount={originalAmount} discount={effectiveDiscount} currency={product.currency || product.pricing?.currency || "gbp"} />
+                ) : (
+                  <>
                 <div className="flex flex-col">
                   {effectiveDiscount > 0 && (
                     <span className="text-sm text-gray-400 line-through">
@@ -449,14 +462,21 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
                 <span className="bg-purple-100 text-purple-800 text-xs px-2 py-0.5 rounded-full">
                   {pricingBadgeLabel(product.pricing as Pricing)}
                 </span>
+                  </>
+                )}
               </div>
 
-              {isVolume(product.pricing as Pricing) && (
+              {corporatePrice?.kind === "amount" && product.pricing?.model === "subscription" && (
+                <span className="text-xs text-gray-500">
+                  {(product.pricing as any)?.autoRenew === false ? "No renewal" : `Auto-renews every ${product.pricing.intervalCount || 1} ${product.pricing.interval || "month"}${(product.pricing.intervalCount || 1) > 1 ? "s" : ""}`}
+                </span>
+              )}
+              {!enquiryOnly && isVolume(product.pricing as Pricing) && (
                 <span className="text-xs text-gray-500">
                   team total for {qtyMultiplier} persons (members + admin)
                 </span>
               )}
-              {isStairstep(product.pricing as Pricing) && (
+              {!enquiryOnly && isStairstep(product.pricing as Pricing) && (
                 <span className="text-xs text-gray-500">
                   flat band picked by {membersCount} member(s)
                 </span>
@@ -478,6 +498,10 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
           )}
 
           <div className="flex gap-2 mt-4">
+            {enquiryOnly ? (
+              <Link href={CORPORATE_ENQUIRY_HREF} className="bg-blue-600 hover:bg-blue-700 text-white rounded-[10px] px-6 py-2 font-medium">Enquire now</Link>
+            ) : (
+              <>
             <Button
               className="bg-blue-600 hover:bg-blue-700 text-white rounded-[10px] px-6 py-2"
               onClick={handleEnroll}
@@ -492,6 +516,8 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
             <Button variant="outline" className="rounded-[10px] px-6 py-2">
               Add to Wishlist
             </Button>
+              </>
+            )}
           </div>
         </div>
       </div>
