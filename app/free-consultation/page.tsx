@@ -2,6 +2,7 @@
 
 import CatalogPage from "@/components/CatalogPage";
 import FreeBookingModal from "@/components/FreeBookingModal";
+import CatalogLoadingState from "@/components/CatalogLoadingState";
 import React, { useState, Suspense } from "react";
 
 const FreeConsultation = () => {
@@ -29,7 +30,7 @@ const FreeConsultation = () => {
           Book your free consultation today.
         </p>
       </header>
-      <Suspense fallback={<div className="p-8 text-center">Loading...</div>}>
+      <Suspense fallback={<CatalogLoadingState label="Loading available consultations" />}>
         <CatalogPage
           productType="Marketing, Consultation & Free Services"
           category="consultation"
@@ -45,8 +46,12 @@ const FreeConsultation = () => {
 
       {selectedProduct && (
         <FreeBookingModal
+          key={selectedProduct.id}
           open={isBookingModalOpen}
-          onClose={() => setIsBookingModalOpen(false)}
+          onClose={() => {
+            setIsBookingModalOpen(false);
+            setSelectedProduct(null);
+          }}
           productId={selectedProduct.id}
           productName={selectedProduct.name}
         />

@@ -24,6 +24,7 @@ import type { CartItem } from "@/types/cart";
 import type { Product } from "@/types/product";
 
 import { getApiRequest } from "@/lib/apiFetch";
+import { startCatalogRequest, extractCatalogList } from "@/lib/catalog/request";
 import { safeConsole } from "@/lib/console";
 import { toast } from "react-toastify";
 import type { Pricing } from "@/lib/constants/pricing";
@@ -235,6 +236,7 @@ export default function CatalogPage({
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [requestAttempt, setRequestAttempt] = useState(0);
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -268,6 +270,8 @@ export default function CatalogPage({
 
   const [categories, setCategories] = useState<string[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesFailed, setCategoriesFailed] = useState(false);
+  const [categoryAttempt, setCategoryAttempt] = useState(0);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -280,6 +284,7 @@ export default function CatalogPage({
     const urlSearch = searchParams.get("search") || "";
     if (urlSearch !== search) {
       setSearch(urlSearch);
+      setPage(1);
     }
   }, [searchParams]);
 
@@ -307,13 +312,19 @@ export default function CatalogPage({
   /* ---------------------------- Categories ---------------------------- */
 
   useEffect(() => {
+    let active = true;
     setCategoriesLoading(true);
-    getApiRequest<any>("/api/products/public", undefined, {
-      limit: 1000,
-      productType,
-    })
+    setCategoriesFailed(false);
+    const request = startCatalogRequest((signal) =>
+      getApiRequest<any>("/api/products/public", undefined, {
+        limit: 1000,
+        productType,
+      }, signal)
+    );
+    request.promise
       .then((data) => {
-        const prods = (data?.data?.data?.products || []) as Product[];
+        if (!active) return;
+        const { items: prods } = extractCatalogList<Product>(data, 1000);
         const map: Record<string, string> = {};
         const unique = [
           ...new Set(
@@ -343,38 +354,30 @@ export default function CatalogPage({
         setCategoryMap(map);
       })
       .catch((err) => {
+        if (!active) return;
         safeConsole.error("Error fetching categories:", err);
         setCategories([]);
         setCategoryMap({});
+        setCategoriesFailed(true);
       })
-      .finally(() => setCategoriesLoading(false));
-  }, [productType]);
+      .finally(() => {
+        if (active) setCategoriesLoading(false);
+      });
+
+    return () => {
+      active = false;
+      request.cancel();
+    };
+  }, [productType, categoryAttempt]);
 
   /* ----------------------------- Listing ----------------------------- */
 
-  function extractListPayload(resp: any) {
-    const payload = resp?.data?.data ?? resp?.data ?? resp ?? {};
-    const items = payload.products ?? payload.items ?? payload.results ?? [];
-    const pg = payload.pagination ?? payload.meta ?? {};
-    const headersTotal = Number(resp?.headers?.["x-total-count"]) || 0;
-
-    const total =
-      pg.totalItems ??
-      pg.total ??
-      pg.count ??
-      payload.total ??
-      headersTotal ??
-      0;
-    const pages =
-      pg.totalPages ??
-      pg.pages ??
-      pg.pageCount ??
-      (total ? Math.ceil(total / perPage) : 1);
-
-    return { items, total, pages };
-  }
+  // Category discovery must not reload an unfiltered catalogue.
+  const mappedCategory = category ? categoryMap[category] : undefined;
+  const mappedSelectedCategory = selectedCategory ? categoryMap[selectedCategory] : undefined;
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     setError(null);
 
@@ -382,8 +385,8 @@ export default function CatalogPage({
     if (search) params.search = search;
     // Handle passed-in category from props (for filtering)
     if (category) {
-      if (categoryMap[category]) {
-        const categoryId = categoryMap[category];
+      if (mappedCategory) {
+        const categoryId = mappedCategory;
         if (
           typeof categoryId === "string" &&
           /^[0-9a-fA-F]{24}$/.test(categoryId)
@@ -398,8 +401,8 @@ export default function CatalogPage({
     }
     // Handle selected category from UI
     if (selectedCategory) {
-      if (categoryMap[selectedCategory]) {
-        const categoryId = categoryMap[selectedCategory];
+      if (mappedSelectedCategory) {
+        const categoryId = mappedSelectedCategory;
         if (
           typeof categoryId === "string" &&
           /^[0-9a-fA-F]{24}$/.test(categoryId)
@@ -422,27 +425,40 @@ export default function CatalogPage({
     if (sortBy !== "default") params.sortBy = sortBy;
     if (sortOrder) params.sortOrder = sortOrder;
 
-    getApiRequest<any>("/api/products/public", undefined, params)
+    const request = startCatalogRequest((signal) =>
+      getApiRequest<any>("/api/products/public", undefined, params, signal)
+    );
+    request.promise
       .then((resp) => {
-        const { items, total, pages } = extractListPayload(resp);
-        setProducts((items || []) as Product[]);
-        setTotalItems(total || 0);
-        setTotalPages(pages || 1);
+        if (!active) return;
+        const { items, total, pages } = extractCatalogList<Product>(resp, perPage);
+        setProducts(items);
+        setTotalItems(total);
+        setTotalPages(pages);
       })
       .catch((err) => {
+        if (!active) return;
         safeConsole.error("API Error details:", err);
-        setError(err);
+        setError(err instanceof Error ? err : new Error("Unable to load services."));
         setProducts([]);
         setTotalItems(0);
         setTotalPages(1);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      request.cancel();
+    };
   }, [
     page,
     search,
     category,
     selectedCategory,
-    categoryMap,
+    mappedCategory,
+    mappedSelectedCategory,
     productType,
     deliveryMode,
     sessionType,
@@ -452,6 +468,7 @@ export default function CatalogPage({
     perPage,
     subcategory,
     service,
+    requestAttempt,
   ]);
 
   /* ------------------------ Add to cart handle ------------------------ */
@@ -724,6 +741,11 @@ export default function CatalogPage({
               <div className="px-4 md:px-6 py-2.5 font-medium text-gray-400 border border-gray-200 rounded-full">
                 Loading categories...
               </div>
+            ) : categoriesFailed ? (
+              <button type="button" onClick={() => setCategoryAttempt((attempt) => attempt + 1)}
+                className="px-4 py-2.5 text-sm text-blue-700 underline whitespace-nowrap">
+                Retry categories
+              </button>
             ) : (
               categories.map((cat) => (
                 <button
@@ -781,16 +803,31 @@ export default function CatalogPage({
       {/* Product Grid */}
       <main id="catalog" className="flex-1">
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="relative overflow-hidden border p-2 h-[340px] rounded-[10px] animate-pulse bg-gray-100"
-              />
-            ))}
+          <div role="status" aria-busy="true">
+            <p className="mb-4 text-center text-sm text-gray-600">Loading available services…</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4" aria-hidden="true">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="relative overflow-hidden border p-2 h-[340px] rounded-[10px] animate-pulse bg-gray-100"
+                />
+              ))}
+            </div>
           </div>
         ) : error ? (
-          <div className="text-center text-red-600">{error.message}</div>
+          <div role="alert" className="mx-auto max-w-lg px-4 py-12 text-center">
+            <h3 className="text-lg font-semibold text-gray-800">Unable to load services</h3>
+            <p className="mt-2 text-sm text-gray-600">
+              Please try again. If the problem continues, our team can help.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Button type="button" onClick={() => {
+                setRequestAttempt((attempt) => attempt + 1);
+                if (categoriesFailed) setCategoryAttempt((attempt) => attempt + 1);
+              }}>Try again</Button>
+              <Link href="/contact" className="text-sm font-medium text-blue-700 underline">Contact us</Link>
+            </div>
+          </div>
         ) : products.length === 0 ? (
           <div className="text-center py-16">
             <h3 className="text-lg font-semibold text-gray-800">

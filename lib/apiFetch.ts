@@ -148,12 +148,14 @@ export const apiRequest = async <T = any>(
   method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH" = "GET",
   body?: Record<string, any>,
   token?: string,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
+  signal?: AbortSignal
 ): Promise<ApiResponse<T>> => {
   const requestHeaders = createHeaders(token, headers);
   const requestOptions: RequestInit = {
     method,
     headers: requestHeaders,
+    ...(signal ? { signal } : {}),
     body: method !== "GET" && body ? JSON.stringify(body) : undefined,
   };
   try {
@@ -205,14 +207,15 @@ export const apiRequest = async <T = any>(
 export const getApiRequest = async <T = any>(
   endpoint: string,
   token?: string,
-  params?: Record<string, string | number | boolean>
+  params?: Record<string, string | number | boolean>,
+  signal?: AbortSignal
 ): Promise<ApiResponse<T>> => {
   let url = endpoint;
   if (params) {
     const search = new URLSearchParams(params as any).toString();
     url += (endpoint.includes("?") ? "&" : "?") + search;
   }
-  return apiRequest<T>(url, "GET", undefined, token);
+  return apiRequest<T>(url, "GET", undefined, token, {}, signal);
 };
 
 export const postApiRequest = async <T = any>(
