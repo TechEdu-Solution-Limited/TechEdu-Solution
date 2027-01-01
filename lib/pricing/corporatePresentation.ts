@@ -15,18 +15,13 @@ type PricingInput = {
   model?: string;
   priceBasis?: string;
   basePrice?: number;
-  subscriptionPrice?: number;
-  tierType?: string;
   tiers?: readonly unknown[];
-  interval?: string;
-  intervalCount?: number;
 };
 
 type ProductForPresentation = ProductIdentity & { pricing?: PricingInput | null };
 
 export type CorporatePricePresentation =
   | { kind: "amount"; prefix: "" | "From"; suffix: string }
-  | { kind: "free" }
   | { kind: "enquiry"; hideDescription: boolean };
 
 const rules = [
@@ -35,11 +30,6 @@ const rules = [
   { slug: "board-ai-decision-briefing", titles: ["Board AI Decision Briefing"], prefix: "", suffix: "" },
   { slug: "ai-governance-implementation-sprint", titles: ["AI Governance Implementation Sprint"], prefix: "From", suffix: "per AI workflow" },
   { slug: "ai-decision-gap-diagnostic", titles: ["AI Decision Gap Diagnostic"], pending: true },
-  // Additional live-card findings, grounded in the service-page wording.
-  { slug: "ai-governance-training-for-organisations", titles: ["AI Governance Training for Organisations"], prefix: "From", suffix: "per team" },
-  { slug: "ai-decision-gap-keynote", titles: ["Conference Keynote Speaking | The AI Decision Gap"], prefix: "From", suffix: "UK in-person keynote" },
-  // The business-analysis team page does not establish a per-team or per-person amount.
-  { slug: "ai-enable-ba--teams-training", titles: ["AI-Enabled Business Analysis Training for Teams"], prefix: "", suffix: "" },
 ] as const;
 
 const normalized = (value?: string) => (typeof value === "string" ? value : "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -67,37 +57,19 @@ export function getCorporatePricePresentation(product: ProductForPresentation): 
     return { kind: "enquiry", hideDescription: true };
   }
 
-  const pricing = product.pricing;
   const rule = findRule(product);
+  // All other products retain their existing presentation and purchase behaviour.
+  if (!rule || "pending" in rule) return null;
+  const pricing = product.pricing;
   const tiered = pricing?.priceBasis === "per_unit" || pricing?.model === "per_unit";
   const validFlatOneTime = pricing?.model === "one_time" && !tiered &&
     (pricing.priceBasis === "flat" || (!pricing.priceBasis && !pricing.tiers?.length)) &&
     typeof pricing.basePrice === "number" && Number.isFinite(pricing.basePrice) &&
     pricing.basePrice >= 0;
 
-  if (rule && !("pending" in rule)) {
-    // Do not attach a fixed-fee label to an unexpected recurring or quantity-based billing model.
-    if (!validFlatOneTime) return { kind: "enquiry", hideDescription: false };
-    return { kind: "amount", prefix: rule.prefix, suffix: rule.suffix };
-  }
-
-  if (!pricing) return { kind: "enquiry", hideDescription: false };
-  if (pricing.model === "free") return { kind: "free" };
-  if (pricing.model === "subscription") {
-    const count = Math.max(1, pricing.intervalCount || 1);
-    const interval = pricing.interval || "month";
-    const cadence = count === 1 ? interval : `${count} ${interval}s`;
-    return { kind: "amount", prefix: "", suffix: `/ ${cadence}` };
-  }
-  if (tiered) {
-    // The existing displayed amount is a team total, not an individual unit price.
-    return { kind: "amount", prefix: "", suffix: pricing.tierType === "stairstep" ? "flat band total" : "team total" };
-  }
-  if (validFlatOneTime) {
-    // Unknown fixed corporate services must not automatically imply price per person.
-    return { kind: "amount", prefix: "", suffix: "" };
-  }
-  return { kind: "enquiry", hideDescription: false };
+  // Do not attach a fixed-fee label to an unexpected recurring or quantity-based billing model.
+  if (!validFlatOneTime) return { kind: "enquiry", hideDescription: false };
+  return { kind: "amount", prefix: rule.prefix, suffix: rule.suffix };
 }
 
 export function formatCorporatePriceAmount(amount: number, currency: string): string {

@@ -978,11 +978,6 @@ export default function CatalogPage({
                             )}
                           </div>
 
-                          {corporatePrice?.kind === "amount" && product.pricing?.model === "subscription" && (
-                            <span className="text-xs text-gray-500">
-                              {(product.pricing as any)?.autoRenew === false ? "No renewal" : `Auto-renews every ${product.pricing.intervalCount || 1} ${product.pricing.interval || "month"}${(product.pricing.intervalCount || 1) > 1 ? "s" : ""}`}
-                            </span>
-                          )}
                           {!enquiryOnly && isVolume(product.pricing as Pricing) && (
                             <span className="text-xs text-gray-500">
                               team total for {qtyMultiplier} persons (members +

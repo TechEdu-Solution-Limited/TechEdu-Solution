@@ -23,12 +23,9 @@ const fixtures = [
   ["corporate-leadership-management-training", 2750, "", "per team"],
   ["board-ai-decision-briefing", 2500, "", ""],
   ["ai-governance-implementation-sprint", 12000, "From", "per AI workflow"],
-  ["ai-governance-training-for-organisations", 1500, "From", "per team"],
-  ["ai-decision-gap-keynote", 5000, "From", "UK in-person keynote"],
-  ["ai-enable-ba--teams-training", 1500, "", ""],
 ];
 
-test("seven reviewed fixed-fee corporate offers use correct price wording without changing amounts", () => {
+test("four explicitly requested fixed-fee corporate offers use correct price wording without changing amounts", () => {
   for (const [slug, amount, prefix, suffix] of fixtures) {
     const input = product(slug, amount);
     const before = structuredClone(input);
@@ -38,7 +35,7 @@ test("seven reviewed fixed-fee corporate offers use correct price wording withou
   }
 });
 
-test("decision leadership, AI governance and keynote from rates retain API amounts, not hardcoded tariffs", () => {
+test("decision leadership and AI governance from rates retain API amounts, not hardcoded tariffs", () => {
   const input = product("decision-leadership-workshop", 4321);
   const result = getCorporatePricePresentation(input);
   assert.equal(result.prefix, "From");
@@ -61,25 +58,32 @@ test("diagnostic hides public pricing and inaccurate service content, never beco
   assert.doesNotMatch(DIAGNOSTIC_PENDING_TEXT, /£|keynote/i);
 });
 
-test("the verified consulting subscription keeps actual cadence with no unsupported per-person label", () => {
-  const input = product("business-analysis-project-delivery-consulting", 500);
-  input.pricing.model = "subscription";
-  input.pricing.interval = "day";
-  assert.deepEqual(getCorporatePricePresentation(input), { kind: "amount", prefix: "", suffix: "/ day" });
-  input.pricing.intervalCount = 2;
-  assert.equal(getCorporatePricePresentation(input).suffix, "/ 2 days");
+test("additional audited services keep their existing display and billing behavior", () => {
+  for (const [slug, amount] of [
+    ["ai-governance-training-for-organisations", 1500],
+    ["ai-decision-gap-keynote", 5000],
+    ["ai-enable-ba--teams-training", 1500],
+    ["business-analysis-project-delivery-consulting", 500],
+  ]) {
+    const input = product(slug, amount);
+    assert.equal(getCorporatePricePresentation(input), null);
+    input.pricing.model = "subscription";
+    assert.equal(getCorporatePricePresentation(input), null);
+  }
 });
 
-test("unreviewed corporate flat fees are amount only; team tier totals and free retain distinct labels", () => {
+test("unrequested corporate products of every existing pricing model keep legacy rendering", () => {
   const input = product("new-unknown-service", 1000);
-  assert.deepEqual(getCorporatePricePresentation(input), { kind: "amount", prefix: "", suffix: "" });
+  assert.equal(getCorporatePricePresentation(input), null);
   input.pricing.priceBasis = "per_unit";
   input.pricing.tierType = "volume";
-  assert.equal(getCorporatePricePresentation(input).suffix, "team total");
+  assert.equal(getCorporatePricePresentation(input), null);
   input.pricing.tierType = "stairstep";
-  assert.equal(getCorporatePricePresentation(input).suffix, "flat band total");
+  assert.equal(getCorporatePricePresentation(input), null);
   input.pricing.model = "free";
-  assert.deepEqual(getCorporatePricePresentation(input), { kind: "free" });
+  assert.equal(getCorporatePricePresentation(input), null);
+  input.pricing = null;
+  assert.equal(getCorporatePricePresentation(input), null);
 });
 
 test("known fixed-fee presentation fails closed if billing model or amount no longer matches", () => {
@@ -103,7 +107,7 @@ test("exact title fallback works for verified products, never changes other prod
   assert.equal(getCorporatePricePresentation(input), null);
   input.productType = CORPORATE_PRODUCT_TYPE;
   input.service = "Advanced Decision Leadership Advisory & Workshops";
-  assert.equal(getCorporatePricePresentation(input).suffix, "");
+  assert.equal(getCorporatePricePresentation(input), null);
 });
 
 test("catalogue and product detail use the same display component and enquiry guard, keeping existing price calculator", () => {
