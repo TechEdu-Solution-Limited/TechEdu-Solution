@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     title: "Terms & Conditions – TechEdu Solution Limited",
     description:
       "Understand the Terms & Conditions for using TechEdu Solution Limited’s training, resources, and digital platforms.",
-    url: "https://techedusolution.com/terms-conditions",
+    url: "/terms-conditions",
     siteName: "TechEdu Solution Limited",
     locale: "en_GB",
     type: "website",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
       "Read the Terms & Conditions that apply when accessing TechEdu Solution Limited services and content.",
   },
   alternates: {
-    canonical: "https://techedusolution.com/terms-conditions",
+    canonical: "/terms-conditions",
   },
 };
 

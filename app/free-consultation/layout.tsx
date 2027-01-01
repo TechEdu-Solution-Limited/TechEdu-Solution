@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     title: "Free Consultation Services – TechEdu Solution",
     description:
       "Get expert guidance across career development, academic advancement, tech mentorship, business strategy, and AI governance with a free consultation.",
-    url: "https://techedusolution.com/free-consultation",
+    url: "/free-consultation",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     images: ["/assets/career-session.webp"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/free-consultation",
+    canonical: "/free-consultation",
   },
 };
 

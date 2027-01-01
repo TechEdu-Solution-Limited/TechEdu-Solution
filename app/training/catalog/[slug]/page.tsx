@@ -6,7 +6,7 @@ import type { Product } from "@/types/product";
 import ProductPageClient from "./ProductPageClient";
 import { getCorporatePricePresentation, DIAGNOSTIC_PENDING_TEXT } from "@/lib/pricing/corporatePresentation";
 
-const BASE_URL = "https://techedusolution.com";
+import { SITE_ORIGIN as BASE_URL, catalogProductUrl } from "@/lib/metadata/site";
 
 type ProductSlugPageProps = {
   params: Promise<{ slug: string }>;
@@ -40,7 +40,7 @@ function buildProductJsonLd(product: Product) {
   const imageUrl = imagePath.startsWith("http")
     ? imagePath
     : `${BASE_URL}${imagePath}`;
-  const url = `${BASE_URL}/training/catalog/${product.slug}`;
+  const url = catalogProductUrl(product.slug);
 
   const presentation = getCorporatePricePresentation(product);
   const enquiryOnly = presentation?.kind === "enquiry";
@@ -82,16 +82,15 @@ export async function generateMetadata({
 }: ProductSlugPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await fetchProductBySlug(slug);
-  const url = `${BASE_URL}/training/catalog/${slug}`;
+  const url = catalogProductUrl(slug);
 
   if (!product) {
     return {
       title: "Training Program Not Found | TechEdu Solution",
       description:
         "The training program you are looking for could not be found.",
-      alternates: {
-        canonical: url,
-      },
+      alternates: { canonical: url ?? null },
+      robots: { index: false, follow: true },
     };
   }
 
@@ -113,7 +112,7 @@ export async function generateMetadata({
     ? imagePath
     : `${BASE_URL}${imagePath}`;
 
-  const canonicalUrl = `${BASE_URL}/training/catalog/${product.slug}`;
+  const canonicalUrl = catalogProductUrl(product.slug) ?? url;
 
   return {
     title,

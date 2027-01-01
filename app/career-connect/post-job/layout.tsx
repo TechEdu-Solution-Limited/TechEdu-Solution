@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Login – TechEdu Solution",
     description:
       "Login to your TechEdu Solution account to access CV Builder, scholarship tools, training records, and personalized support.",
-    url: "https://techedusolution.com/career-connect/post-job",
+    url: "/career-connect/post-job",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/career-connect/post-job",
+    canonical: "/career-connect/post-job",
   },
 };
 

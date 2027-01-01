@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: "Scholarship Coach Tool – Win Global Scholarships | TechEdu Solution",
     description:
       "Land scholarships with strategy, not guesswork. Get templates, guides and optional coach feedback for your applications worldwide.",
-    url: "https://techedusolution.com/tools/scholarship-coach",
+    url: "/tools/scholarship-coach",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     images: ["/assets/people-graduating-with-diplomas.webp"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/tools/scholarship-coach",
+    canonical: "/tools/scholarship-coach",
   },
 };
 

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   keywords:
     "contact TechEdu Solution, academic support contact, career coaching contact, training programs contact, education consultation",
   openGraph: {
+    url: "/contact",
     title: "Contact TechEdu Solution Limited – Reach Out",
     description:
       "Have questions about academic support, career coaching, or training programs? Contact TechEdu Solution. We reply within 1 business day.",
@@ -31,11 +32,8 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-site-verification", // Replace with your actual Google verification code
-  },
   alternates: {
-    canonical: "https://techeduk.com/contact",
+    canonical: "/contact",
   },
 };
 

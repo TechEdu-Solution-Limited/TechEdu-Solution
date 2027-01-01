@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Individual Training – TechEdu Solution",
     description:
       "Live Zoom-based training for graduates, students, and early-career professionals. Build practical skills, earn certificates, and boost your career with TechEdu Solution.",
-    url: "https://techedusolution.com/training/individual",
+    url: "/training/individual",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/training/individual",
+    canonical: "/training/individual",
   },
 };
 

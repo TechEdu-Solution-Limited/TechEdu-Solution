@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     "CareerConnect",
   ],
   openGraph: {
+    url: "/about",
     title:
       "About TechEdu Solution Limited – Personalized Mentorship, Tools & Growth",
     description:
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/about",
+    canonical: "/about",
   },
 };
 

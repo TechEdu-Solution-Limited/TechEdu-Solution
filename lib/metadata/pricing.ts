@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_ORIGIN, catalogProductUrl } from "@/lib/metadata/site";
 import { TabType } from "@/lib/constants/productTypes";
 
 interface ServiceCategory {
@@ -110,7 +111,7 @@ const serviceCategories: Record<TabType, ServiceCategory> = {
 };
 
 export function generatePricingMetadata(tab?: TabType): Metadata {
-  const baseUrl = "https://techedusolution.com";
+  const baseUrl = SITE_ORIGIN;
   const baseTitle = "Professional Services Pricing | TechEdu Solution";
   const baseDescription =
     "Explore comprehensive professional services including academic support, career development, corporate consultancy, AI services, and training programs. Transparent pricing for students, professionals, and businesses.";
@@ -149,6 +150,7 @@ export function generatePricingMetadata(tab?: TabType): Metadata {
           },
         ],
       },
+      alternates: { canonical: "/pricing" },
       twitter: {
         card: "summary_large_image",
         title: baseTitle,
@@ -177,7 +179,7 @@ export function generatePricingMetadata(tab?: TabType): Metadata {
     openGraph: {
       title,
       description,
-      url: `${baseUrl}/pricing?category=${tab}`,
+      url: `${baseUrl}/pricing`,
       images: [
         {
           url: `${baseUrl}/assets/${tab}-pricing-og.jpg`,
@@ -194,7 +196,7 @@ export function generatePricingMetadata(tab?: TabType): Metadata {
       images: [`${baseUrl}/assets/${tab}-pricing-twitter.jpg`],
     },
     alternates: {
-      canonical: `/pricing?category=${tab}`,
+      canonical: "/pricing",
     },
   };
 }
@@ -210,8 +212,8 @@ export function generateServiceStructuredData(tab: TabType, products?: any[]) {
     provider: {
       "@type": "Organization",
       name: "TechEdu Solution",
-      url: "https://techedusolution.com",
-      logo: "https://techedusolution.com/assets/logo.png",
+      url: SITE_ORIGIN,
+      logo: `${SITE_ORIGIN}/assets/logo.png`,
     },
     areaServed: {
       "@type": "Country",
@@ -244,7 +246,7 @@ export function generateServiceStructuredData(tab: TabType, products?: any[]) {
             ? "https://schema.org/InStock"
             : "https://schema.org/OutOfStock",
           validFrom: product.createdAt,
-          url: `https://techedusolution.com/training/catalog/${product.slug}`,
+          url: catalogProductUrl(product.slug),
         })),
       },
     };

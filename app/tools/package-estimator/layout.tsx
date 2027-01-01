@@ -17,7 +17,7 @@ export const metadata: Metadata = {
       "Package Estimator Tool – Bundle Services & Estimate Costs | TechEdu Solution",
     description:
       "Build your perfect support package in minutes. Select tools, services, and training, then see instant estimates and savings with TechEdu Solution.",
-    url: "https://techedusolution.com/tools/package-estimator",
+    url: "/tools/package-estimator",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     images: ["/icons/undraw_calculator_21hp.svg"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/tools/package-estimator",
+    canonical: "/tools/package-estimator",
   },
 };
 

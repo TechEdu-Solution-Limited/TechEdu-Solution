@@ -9,8 +9,14 @@ import SocialProof from "@/components/HomePage/SocialProof";
 import StickyCTA from "@/components/HomePage/StickyCTA";
 import WhatWeOfferSection from "@/components/HomePage/WhatWeOffer";
 import WhyTechEduSection from "@/components/HomePage/WhyEduTecnSection";
-import type { NextPage } from "next";
+import type { Metadata, NextPage } from "next";
+import { HOME_OPEN_GRAPH } from "@/lib/metadata/site";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { ...HOME_OPEN_GRAPH, url: "/" },
+};
 
 // Slide Data
 const slides = [
