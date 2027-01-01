@@ -27,6 +27,13 @@ export const PRODUCT_TYPE_MAPPING: Record<TabType, string> = {
   "career connect": "Career Connect",
 } as const;
 
+/** A missing or unsupported URL tab always resolves to the existing default. */
+export function resolvePricingTab(value: string | null | undefined): TabType {
+  return value && Object.prototype.hasOwnProperty.call(PRODUCT_TYPE_MAPPING, value)
+    ? (value as TabType)
+    : "academic services";
+}
+
 export const studentServices = [
   "Academic Support Services",
   "Training & Certification",
