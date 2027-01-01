@@ -30,6 +30,12 @@ export const TEMPLATE_VARIABLES = {
   user_role: "user_role", // Role selection
   message: "message", // Message content
   user_file: "user_file", // File attachment
+  privacy_acknowledged: "privacy_acknowledged",
+  privacy_acknowledgement_text: "privacy_acknowledgement_text",
+  privacy_notice_url: "privacy_notice_url",
+  marketing_opt_in: "marketing_opt_in",
+  marketing_consent_text: "marketing_consent_text",
+  submit_date: "submit_date",
 };
 
 // Example EmailJS template structure:
@@ -44,6 +50,12 @@ Phone: {{user_phone}}
 Subject: {{subject}}
 Role: {{user_role}}
 Message: {{message}}
+Privacy acknowledged: {{privacy_acknowledged}}
+Privacy wording: {{privacy_acknowledgement_text}}
+Privacy notice: {{privacy_notice_url}}
+Marketing opt-in: {{marketing_opt_in}}
+Marketing wording: {{marketing_consent_text}}
+Submission date (client UTC): {{submit_date}}
 
 Best regards,
 TechEdu Solution Contact Form

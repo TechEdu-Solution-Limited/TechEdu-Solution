@@ -578,7 +578,7 @@ const Page = () => {
               <Link href="/terms-conditions" target="_blank" rel="noopener noreferrer" className="underline text-[#011F72]">
                 Terms of Use
               </Link>{" "}
-              and{" "}
+              and have read the{" "}
               <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline text-[#011F72]">
                 Privacy Policy
               </Link>

@@ -255,3 +255,22 @@ If you need help with the templates:
 - **Template Issues**: Check the troubleshooting section above
 - **Customization**: Refer to the advanced customization section
 - **TechEdu Support**: Contact your development team
+
+
+## TES-FE-004: Privacy and marketing fields
+
+The contact form submits the existing enquiry and attachment fields via EmailJS `sendForm`, plus the following explicit fields. Update the **existing configured template** to display them and verify both opted-in and opted-out test messages in a staging/test inbox.
+
+```
+Privacy acknowledged: {{privacy_acknowledged}}
+Privacy acknowledgement wording: {{privacy_acknowledgement_text}}
+Privacy notice: {{privacy_notice_url}}
+Marketing opt-in: {{marketing_opt_in}}
+Marketing consent wording: {{marketing_consent_text}}
+Submitted at (client UTC): {{submit_date}}
+```
+
+- Only an explicit `marketing_opt_in` of `true` represents the contact form's marketing choice; `false` or missing is not permission to send marketing. Do not enroll users automatically on enquiry submission.
+- These values and the timestamp originate in the browser. The frontend does not establish a durable consent record, server receipt time, policy version, subscriber identity verification, withdrawal or suppression workflow. The backend/marketing owner needs to establish these before using opt-ins for campaigns.
+- Confirm which approved inbox receives the email and attachment, configure the template fields, check a synthetic opted-in and opted-out submission, and verify the privacy notice is approved and published before releasing.
+- Newsletter subscription remains disabled until its working provider/endpoint and marketing preference handling are verified.
