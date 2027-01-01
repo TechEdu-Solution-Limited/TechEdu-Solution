@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ConsentVideo from "@/components/legal/ConsentVideo";
 import Image from "next/image";
 import { Suspense } from "react";
 import {
@@ -473,13 +474,7 @@ export default function CorporateConsultancy() {
 
           {/* Video Section with iframe */}
           <div className="relative z-10 md:w-1/2 w-full aspect-video bg-gray-300 rounded-[12px] shadow-md overflow-hidden">
-            <iframe
-              src="https://www.youtube.com/embed/jw-i1qjAOt8?si=WqSU64tlXkMOqayJ" // Replace with your actual video URL
-              title="Why Work With Us Video"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full border-none"
-            ></iframe>
+            <ConsentVideo videoId="jw-i1qjAOt8" title="Why Work With Us Video" />
           </div>
         </div>
       </section>

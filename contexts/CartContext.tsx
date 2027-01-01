@@ -22,24 +22,34 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isBouncing, setIsBouncing] = useState(false);
+  const [cartLoaded, setCartLoaded] = useState(false);
 
   // Load cart from localStorage on mount
   useEffect(() => {
-    const savedCart = localStorage.getItem("cart");
-    if (savedCart) {
-      try {
-        safeConsole.log(`Cart From Contxt: ${savedCart}`);
-        setCartItems(JSON.parse(savedCart));
-      } catch (error) {
-        safeConsole.error("Error loading cart from localStorage:", error);
+    try {
+      const savedCart = localStorage.getItem("cart");
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        if (Array.isArray(parsed)) setCartItems(parsed);
       }
+    } catch (error) {
+      safeConsole.error("Error loading cart from localStorage:", error);
+    } finally {
+      setCartLoaded(true);
     }
   }, []);
 
   // Save cart to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cartItems));
-  }, [cartItems]);
+    if (!cartLoaded) return;
+    try {
+      // Do not create an empty persistent cart for a visitor who has not added anything.
+      if (cartItems.length) localStorage.setItem("cart", JSON.stringify(cartItems));
+      else localStorage.removeItem("cart");
+    } catch (error) {
+      safeConsole.error("Error saving cart to localStorage:", error);
+    }
+  }, [cartItems, cartLoaded]);
 
   const addToCart = (item: CartItem) => {
     setCartItems((prev) => {

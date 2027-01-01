@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ConsentVideo from "@/components/legal/ConsentVideo";
 import Image from "next/image";
 import { Suspense } from "react";
 import {
@@ -270,16 +271,7 @@ export default function CareerDevelopment() {
       >
         <div className="flex flex-col items-center justify-center mb-4">
           <div className="aspect-video w-full md:max-w-[60vw] md:h-[400px] rounded-[12px] overflow-hidden flex items-center justify-center">
-            <iframe
-              className="w-full h-full"
-              src="https://www.youtube.com/embed/9uZK7zWObdY?si=C7Co6gQwi3cQ_MWU"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              title="TechEdu Solution Explainer Video"
-              frameBorder="0"
-              // allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            ></iframe>
+            <ConsentVideo videoId="9uZK7zWObdY" title="TechEdu Solution Explainer Video" />
           </div>
           <p className="text-white italic font-semibold text-[1rem] pt-6">
             Your Career Isn't Random. Let's Build It Together.

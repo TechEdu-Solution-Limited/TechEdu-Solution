@@ -1,12 +1,11 @@
-import { loadStripe } from "@stripe/stripe-js";
+// Load Stripe only when a caller explicitly starts a payment.
+import { loadStripe } from "@stripe/stripe-js/pure";
 
-// Client-side Stripe instance
-export const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
-  {
+export function getStripe() {
+  return loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!, {
     stripeAccount: process.env.NEXT_PUBLIC_STRIPE_ACCOUNT_ID,
-  }
-);
+  });
+}
 
 export interface CreateCheckoutSessionData {
   items: Array<{

@@ -1,134 +1,77 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { X, Cookie, Shield, Settings } from "lucide-react";
-import { getCookie, setCookie } from "@/lib/cookies";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useCookieConsent } from "@/contexts/CookieConsentContext";
 
 export default function CookieConsent() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
+  const { ready, consent, settingsOpen, savePreferences, openSettings, closeSettings } = useCookieConsent();
+  const [externalMedia, setExternalMedia] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    // Check if user has already made a choice
-    const consent = getCookie("cookieConsent");
-    if (!consent) {
-      setIsVisible(true);
+    if (settingsOpen) {
+      setExternalMedia(consent?.externalMedia ?? false);
+      headingRef.current?.focus();
     }
-  }, []);
+  }, [settingsOpen, consent?.externalMedia]);
 
-  const handleAccept = () => {
-    setCookie("cookieConsent", "accepted");
-    setIsVisible(false);
-  };
+  if (!ready || (consent && !settingsOpen)) return null;
 
-  const handleReject = () => {
-    setCookie("cookieConsent", "rejected");
-    setIsVisible(false);
-  };
-
-  if (!isVisible) return null;
+  const actionClass = "w-full sm:w-auto rounded-lg border border-[#0D1140] bg-[#0D1140] px-4 py-2 font-medium text-white hover:bg-[#28356f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D1140]";
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
-      <Card className="max-w-4xl mx-auto shadow-2xl border-0 bg-white">
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <Cookie className="w-6 h-6 text-blue-600" />
-              </div>
+    <section aria-labelledby="cookie-consent-heading" className="fixed inset-x-0 bottom-0 z-[100] p-3 sm:p-4">
+      <div className="mx-auto max-w-4xl max-h-[75dvh] overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-2xl text-gray-900">
+        <h2 id="cookie-consent-heading" ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-[#0D1140]">
+          {settingsOpen ? "Cookie settings" : "Your privacy choices"}
+        </h2>
+        <p className="mt-2 text-sm">
+          We use storage to support services you request, such as signing in and using your basket.
+          Optional external video players are blocked unless you allow them. You can change your choice at any time.
+        </p>
+        <p className="mt-2 text-sm">
+          Read our <Link href="/cookie-policy" className="underline font-medium text-[#011F72]">Cookie Policy</Link>
+          {" "}and <Link href="/privacy-policy" className="underline font-medium text-[#011F72]">Privacy Policy</Link>.
+        </p>
+
+        {settingsOpen && (
+          <fieldset className="mt-4 space-y-3 rounded-lg border border-gray-200 p-3">
+            <legend className="px-1 text-sm font-semibold">Storage choices</legend>
+            <div>
+              <p className="font-medium">Required service storage — always active when needed</p>
+              <p className="text-sm text-gray-600">Account sessions, basket, payment and the consent choice itself.</p>
             </div>
+            <label className="flex items-start gap-3 border-t border-gray-200 pt-3">
+              <input
+                type="checkbox"
+                checked={externalMedia}
+                onChange={(event) => setExternalMedia(event.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#0D1140]"
+              />
+              <span>
+                <span className="block font-medium">External media (optional)</span>
+                <span className="block text-sm text-gray-600">Allow YouTube embedded videos. The provider may access browser storage and receive device and usage information.</span>
+              </span>
+            </label>
+          </fieldset>
+        )}
 
-            <div className="flex-1">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-xl font-semibold text-[#0D1140] mb-2">
-                    We value your privacy
-                  </h3>
-                  <p className="text-sm text-gray-800 leading-relaxed">
-                    We use cookies to enhance your browsing experience, serve
-                    personalized content, and analyze our traffic. By clicking
-                    "Accept All", you consent to our use of cookies.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setIsVisible(false)}
-                  className="text-gray-500 hover:text-gray-600 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              {showDetails && (
-                <div className="mb-4 p-4 bg-gray-50 rounded-[10px]">
-                  <h4 className="font-medium text-gray-900 mb-3">
-                    Cookie Types We Use:
-                  </h4>
-                  <div className="space-y-3 text-sm text-gray-600">
-                    <div className="flex items-start gap-3">
-                      <Shield className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <strong>Essential Cookies:</strong> Required for basic
-                        site functionality (authentication, security,
-                        preferences)
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Settings className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <strong>Functional Cookies:</strong> Enhance user
-                        experience (language preferences, form data)
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Cookie className="w-4 h-4 text-purple-400 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <strong>Analytics Cookies:</strong> Help us understand
-                        how visitors interact with our website
-                      </div>
-                    </div>
-                  </div>
-                </div>
+        <div className="mt-4 flex flex-col flex-wrap gap-2 sm:flex-row">
+          <button type="button" className={actionClass} onClick={() => savePreferences({ externalMedia: false })}>Reject optional</button>
+          <button type="button" className={actionClass} onClick={() => savePreferences({ externalMedia: true })}>Accept all</button>
+          {settingsOpen ? (
+            <>
+              <button type="button" className={actionClass} onClick={() => savePreferences({ externalMedia })}>Save preferences</button>
+              {consent && (
+                <button type="button" className="rounded-lg px-4 py-2 underline text-[#0D1140]" onClick={closeSettings}>Cancel</button>
               )}
-
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button
-                  onClick={handleAccept}
-                  className="bg-[#0D1140] hover:bg-blue-700 text-white px-6 py-2 rounded-[10px] font-medium"
-                >
-                  Accept All Cookies
-                </Button>
-                <Button
-                  onClick={handleReject}
-                  variant="outline"
-                  className="border-gray-300 text-gray-500 hover:bg-gray-50 px-6 py-2 rounded-[10px] font-medium"
-                >
-                  Reject Non-Essential
-                </Button>
-                <Button
-                  onClick={() => setShowDetails(!showDetails)}
-                  variant="ghost"
-                  className="text-gray-300 hover:text-gray-800 px-6 py-2 rounded-[10px] font-medium"
-                >
-                  {showDetails ? "Hide Details" : "Learn More"}
-                </Button>
-              </div>
-
-              <p className="text-xs text-gray-700 mt-3">
-                You can change your cookie preferences at any time in our{" "}
-                <a
-                  href="/privacy-policy"
-                  className="text-[#011F72] hover:underline"
-                >
-                  Privacy Policy
-                </a>
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+            </>
+          ) : (
+            <button type="button" className="rounded-lg px-4 py-2 underline text-[#0D1140] focus-visible:outline focus-visible:outline-2" onClick={openSettings}>Manage settings</button>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

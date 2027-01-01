@@ -1,10 +1,12 @@
 import Link from "next/link";
+import CookieSettingsButton from "@/components/legal/CookieSettingsButton";
 
 export default function LegalNavigation({ className = "" }: { className?: string }) {
   const links = [
     { href: "/privacy-policy", label: "Privacy Policy" },
     { href: "/terms-conditions", label: "Terms & Conditions" },
     { href: "/copyright-and-licensing", label: "Copyright & Licensing" },
+    { href: "/cookie-policy", label: "Cookie Policy" },
     { href: "/contact#registered-company-information", label: "Company information" },
   ];
   return (
@@ -20,6 +22,7 @@ export default function LegalNavigation({ className = "" }: { className?: string
           {label}<span className="sr-only"> (opens in a new tab)</span>
         </Link>
       ))}
+      <CookieSettingsButton />
     </nav>
   );
 }
