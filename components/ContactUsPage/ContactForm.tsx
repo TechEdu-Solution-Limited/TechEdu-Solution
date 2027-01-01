@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { useState, useRef } from "react";
 import { MdEmail } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
@@ -304,6 +305,7 @@ export default function ContactForm() {
               </p>
             </div>
 
+            <LegalNoticeLinks />
             <div className="flex items-center space-x-2">
               <input
                 id="agree"

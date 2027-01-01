@@ -28,6 +28,16 @@ const nextConfig = {
         destination: "/career-development",
         permanent: true,
       },
+      ...["/privacy", "/privacy/"].map((source) => ({
+        source,
+        destination: "/privacy-policy",
+        permanent: true,
+      })),
+      ...["/terms", "/terms/"].map((source) => ({
+        source,
+        destination: "/terms-conditions",
+        permanent: true,
+      })),
     ];
   },
 };

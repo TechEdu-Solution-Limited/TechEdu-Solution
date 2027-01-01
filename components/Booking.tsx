@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -729,6 +730,7 @@ export default function BookingPage() {
         )}
 
         <form className="space-y-6">
+          <LegalNoticeLinks includeTerms />
           {/* Basic Information */}
           <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-lg">
             <CardHeader>

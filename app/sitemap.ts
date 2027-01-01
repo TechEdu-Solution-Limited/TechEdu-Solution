@@ -62,7 +62,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/training/teams`, lastModified: new Date() },
     { url: `${BASE_URL}/training/certifications`, lastModified: new Date() },
     { url: `${BASE_URL}/companies`, lastModified: new Date() },
-    { url: `${BASE_URL}/privacy-policy`, lastModified: new Date() },
+    // Re-add /privacy-policy when the final approved notice replaces the holding page.
+    { url: `${BASE_URL}/copyright-and-licensing`, lastModified: new Date() },
     { url: `${BASE_URL}/terms-conditions`, lastModified: new Date() },
   ];
 

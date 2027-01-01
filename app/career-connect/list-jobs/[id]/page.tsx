@@ -86,6 +86,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { getApiRequest } from "@/lib/apiFetch";
 import { getCookie } from "@/lib/cookies";
 
@@ -920,6 +921,7 @@ export default function SingleJobPage({
                       </div>
                     </div>
 
+                    <LegalNoticeLinks includeTerms />
                     <div className="flex gap-4 pt-4">
                       <Button
                         onClick={handleApply}

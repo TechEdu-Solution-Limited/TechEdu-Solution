@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { getApiRequest, postApiRequest } from "@/lib/apiFetch";
 import { getCookie } from "@/lib/cookies";
 import JobApplicationGuard from "@/components/JobApplicationGuard";
@@ -759,6 +760,7 @@ function JobApplicationContent() {
                 </CardContent>
               </Card>
 
+              <LegalNoticeLinks includeTerms />
               {/* Enhanced Submit Button */}
               <div className="flex gap-4 pt-4">
                 <Button

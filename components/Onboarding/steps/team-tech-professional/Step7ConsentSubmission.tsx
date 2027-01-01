@@ -1,4 +1,5 @@
 import React from "react";
+import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertCircle, CheckCircle, Shield } from "lucide-react";
@@ -97,6 +98,7 @@ export function Step7ConsentSubmission({
               team's information will be used to provide customized training
               services.
             </p>
+            <LegalNoticeLinks includeTerms />
             {errors.consentToTerms && (
               <p className="text-red-500 text-xs mt-1">
                 {errors.consentToTerms}
