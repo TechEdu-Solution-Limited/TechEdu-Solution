@@ -138,10 +138,10 @@ export default function ContactForm() {
                 <li className="flex items-center gap-4 sm:gap-6">
                   <FaPhone size={28} className="text-gray-700 flex-shrink-0" />
                   <Link
-                    href="tel:+442071234567"
+                    href="tel:+447848829768"
                     className="text-[1rem] text-black font-medium hover:text-gray-900 hover:font-bold transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    +44 78 4882 9768
+                    +44 7848 829768
                   </Link>
                 </li>
                 <li className="flex items-center gap-4 sm:gap-6">
@@ -155,7 +155,7 @@ export default function ContactForm() {
                     rel="noopener noreferrer"
                     className="text-[1rem] text-black font-medium hover:text-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-300 ease-in-out"
                   >
-                    +44 78 4882 9768
+                    +44 7848 829768
                   </Link>
                 </li>
               </ul>
