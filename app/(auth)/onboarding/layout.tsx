@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Onboarding – TechEdu Solution",
     description:
       "Personalize your TechEdu Solution experience. Select your role and get customized tools, dashboards, and recommendations for your academic or career journey.",
-    url: "https://techedusolution.com/onboarding",
+    url: "/onboarding",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/onboarding",
+    canonical: "/onboarding",
   },
 };
 

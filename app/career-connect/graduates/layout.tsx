@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Job-Ready Graduate Profiles – CareerConnect by TechEdu Solution",
     description:
       "Create a verified graduate profile, get coaching, and connect directly with recruiters using CareerConnect.",
-    url: "https://techedusolution.com/career-connect/graduates",
+    url: "/career-connect/graduates",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -41,11 +41,8 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-site-verification",
-  },
   alternates: {
-    canonical: "https://techedusolution.com/career-connect/graduates",
+    canonical: "/career-connect/graduates",
   },
 };
 

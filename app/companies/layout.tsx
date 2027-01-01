@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     title: "Companies on TechEdu Solution – Recruiters & Institutions",
     description:
       "Discover verified recruiters, institutions, and tech professionals using TechEdu Solution's hiring and training ecosystem.",
-    url: "https://techedusolution.com/companies",
+    url: "/companies",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     images: ["/assets/career-connect-og.jpg"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/companies",
+    canonical: "/companies",
   },
 };
 

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Certifications – TechEdu Solution",
     description:
       "Earn verifiable, employer-recognized certificates with every TechEdu Solution training program. Showcase your skills and boost your career opportunities.",
-    url: "https://techedusolution.com/training/certifications",
+    url: "/training/certifications",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/training/certifications",
+    canonical: "/training/certifications",
   },
 };
 

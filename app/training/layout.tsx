@@ -6,7 +6,9 @@ export const metadata: Metadata = {
     "Live Zoom training programs with verifiable certificates in data, career skills, soft skills & business tools.",
   keywords:
     "zoom training Uk, zoom training United States, zoom training UK, zoom training international, online certification, professional courses, graduate training, team upskilling, mentor-led programs, TechEdu Solution courses",
+  alternates: { canonical: "/training" },
   openGraph: {
+    url: "/training",
     title: "Online Zoom Training & Certification – TechEdu Solution",
     description:
       "Live Zoom training programs with verifiable certificates in data, career skills, soft skills & business tools.",

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Academic Services – Thesis Help, Mentorship & Scholarship Coaching",
     description:
       "Get personalized academic mentorship, dissertation editing, and scholarship coaching. Book a discovery call with TechEdu Solution Limited.",
-    url: "https://techedusolution.com/academic-services",
+    url: "/academic-services",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     images: ["/assets/academic-services-og.jpg"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/academic-services",
+    canonical: "/academic-services",
   },
   robots: {
     index: true,

@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://techedusolution.com";
+import { SITE_ORIGIN as BASE_URL } from "@/lib/metadata/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {

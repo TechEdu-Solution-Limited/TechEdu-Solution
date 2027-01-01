@@ -17,7 +17,7 @@ export const metadata: Metadata = {
       "CV Builder Wizard – Step-by-Step CV Creation | TechEdu Solution",
     description:
       "Use the interactive CV Builder Wizard from TechEdu Solution to create a recruiter-ready CV in structured steps.",
-    url: "https://techedusolution.com/cv-builder/start",
+    url: "/cv-builder/start",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     images: ["/assets/cv-building.webp"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/cv-builder/start",
+    canonical: "/cv-builder/start",
   },
 };
 

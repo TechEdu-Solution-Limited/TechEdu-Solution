@@ -3,6 +3,8 @@ import Link from "next/link";
 import CookieSettingsButton from "@/components/legal/CookieSettingsButton";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cookie-policy" },
+  openGraph: { url: "/cookie-policy", title: "Cookie Policy | TechEdu Solution Ltd" },
   title: "Cookie Policy | TechEdu Solution Ltd",
   description: "Information about browser storage, external media and your cookie choices on TechEdu Solution.",
 };

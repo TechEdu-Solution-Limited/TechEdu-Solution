@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     title: "Career Development – Coaching, CV & Job Support",
     description:
       "Book career coaching, resume reviews, interview prep, and use CareerConnect to get discovered. Get expert help at TechEdu Solution.",
-    url: "https://techedusolution.com/career-development",
+    url: "/career-development",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     images: ["/assets/career-development-og.jpg"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/career-development",
+    canonical: "/career-development",
   },
   robots: {
     index: true,

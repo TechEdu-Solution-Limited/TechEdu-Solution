@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "CareerConnect – Hire & Get Hired Smarter",
     description:
       "CareerConnect by TechEdu Solution matches graduates with employers. Post jobs, get shortlisted, and connect to real talent.",
-    url: "https://techedusolution.com/career-connect",
+    url: "/career-connect",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -41,11 +41,8 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-site-verification",
-  },
   alternates: {
-    canonical: "https://techedusolution.com/career-connect",
+    canonical: "/career-connect",
   },
 };
 

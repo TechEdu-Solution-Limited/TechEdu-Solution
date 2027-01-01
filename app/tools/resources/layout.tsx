@@ -19,7 +19,7 @@ export const metadata: Metadata = {
       "Learning Resources Hub – Guides, Templates & Tools | TechEdu Solution",
     description:
       "Access expert-curated guides, templates, videos and tools in the TechEdu Solution Learning Resource Hub.",
-    url: "https://techedusolution.com/tools/resources",
+    url: "/tools/resources",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     images: ["/assets/online-instructor-led-course.avif"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/tools/resources",
+    canonical: "/tools/resources",
   },
 };
 

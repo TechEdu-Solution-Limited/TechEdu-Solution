@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Training Catalog – TechEdu Solution",
     description:
       "Browse all available training programs at TechEdu Solution. Filter by topic, level, or learning path and start your certification journey today.",
-    url: "https://techedusolution.com/training/catalog",
+    url: "/training/catalog",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/training/catalog",
+    canonical: "/training/catalog",
   },
 };
 

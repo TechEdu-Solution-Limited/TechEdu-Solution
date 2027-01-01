@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Team Training – TechEdu Solution",
     description:
       "Upskill your team with live, instructor-led Zoom training. Custom programs, verifiable certificates, and performance dashboards for organizations, NGOs, and schools.",
-    url: "https://techedusolution.com/training/teams",
+    url: "/training/teams",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/training/teams",
+    canonical: "/training/teams",
   },
 };
 

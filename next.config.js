@@ -14,10 +14,17 @@ const nextConfig = {
     } : false,
   },
   // Remove static export to allow API routes
-  trailingSlash: true,
+  trailingSlash: false,
   skipTrailingSlashRedirect: true,
   async redirects() {
     return [
+      // Redirect only the exact production apex domain; leave local and preview hosts alone.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "techedusolution\\.com" }],
+        destination: "https://www.techedusolution.com/:path*",
+        permanent: true,
+      },
       {
         source: "/career-developement",
         destination: "/career-development",

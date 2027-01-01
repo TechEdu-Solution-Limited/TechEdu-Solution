@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Get Started – TechEdu Solution",
     description:
       "Start your journey with TechEdu Solution. Choose your path as a student, graduate, professional, or employer and unlock access to scholarships, CV tools, training, and hiring solutions.",
-    url: "https://techedusolution.com/get-started",
+    url: "/get-started",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/get-started",
+    canonical: "/get-started",
   },
 };
 

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Register – TechEdu Solution",
     description:
       "Create your free TechEdu Solution account. Register to access CV Builder, scholarship tools, training, job search, and employer features—all in one place.",
-    url: "https://techedusolution.com/register",
+    url: "/register",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://techedusolution.com/register",
+    canonical: "/register",
   },
 };
 

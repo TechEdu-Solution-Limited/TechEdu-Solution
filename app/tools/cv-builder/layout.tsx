@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title: "CV Builder Tool – Create Job-Ready CVs | TechEdu Solution",
     description:
       "Build a polished CV that opens doors in the UK, EU, US and beyond using TechEdu Solution's CV Builder with expert-reviewed sections and live preview.",
-    url: "https://techedusolution.com/tools/cv-builder",
+    url: "/tools/cv-builder",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     images: ["/assets/people-graduating-with-diplomas.webp"],
   },
   alternates: {
-    canonical: "https://techedusolution.com/tools/cv-builder",
+    canonical: "/tools/cv-builder",
   },
 };
 

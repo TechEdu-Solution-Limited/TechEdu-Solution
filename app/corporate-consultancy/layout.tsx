@@ -24,7 +24,6 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL("https://techedusolution.com"),
   alternates: {
     canonical: "/corporate-consultancy",
   },
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
       "Corporate Consultancy – Strategy, Training, and Talent | TechEdu Solution",
     description:
       "Partner with TechEdu Solution for enterprise training, data-backed consulting, and smarter hiring. Transform your organization with our expert solutions.",
-    url: "https://techedusolution.com/corporate-consultancy",
+    url: "/corporate-consultancy",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -66,9 +65,6 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
-  verification: {
-    google: "your-google-site-verification",
   },
   category: "Business Services",
 };

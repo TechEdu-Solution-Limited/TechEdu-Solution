@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_ORIGIN } from "@/lib/metadata/site";
 
 export const metadata: Metadata = {
   title: "Professional Services Pricing | TechEdu Solution",
@@ -29,7 +30,6 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL("https://techedusolution.com"),
   alternates: {
     canonical: "/pricing",
   },
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     title: "Professional Services Pricing | TechEdu Solution",
     description:
       "Comprehensive professional services with transparent pricing. Academic support, career development, corporate consultancy, AI services, and training programs for students, professionals, and businesses.",
-    url: "https://techedusolution.com/pricing",
+    url: "/pricing",
     siteName: "TechEdu Solution",
     images: [
       {
@@ -69,11 +69,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-verification-code",
-    yandex: "your-yandex-verification-code",
-    yahoo: "your-yahoo-verification-code",
-  },
   category: "education",
   classification: "Professional Services",
   other: {
@@ -89,8 +84,8 @@ export const structuredData = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "TechEdu Solution",
-  url: "https://techedusolution.com",
-  logo: "https://techedusolution.com/assets/logo.png",
+  url: SITE_ORIGIN,
+  logo: `${SITE_ORIGIN}/assets/logo.png`,
   description:
     "Comprehensive professional services including academic support, career development, corporate consultancy, AI services, and training programs.",
   address: {
@@ -100,7 +95,7 @@ export const structuredData = {
   },
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: "+44-xxx-xxx-xxxx",
+    telephone: "+447848829768",
     contactType: "customer service",
     email: "info@techedusolution.com",
   },
