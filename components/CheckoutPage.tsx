@@ -1,7 +1,7 @@
 // /components/CheckoutPage.tsx
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import LegalNoticeLinks from "@/components/legal/LegalNoticeLinks";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -14,6 +14,7 @@ import { Separator } from "@/components/ui/separator";
 
 import StripePaymentForm from "@/components/StripePaymentForm";
 import { PaymentService } from "@/lib/api/paymentService";
+import { readPendingCheckout, referenceFromSecret, rememberPendingCheckout } from "@/lib/payments/journey";
 import { getTokenFromCookies } from "@/lib/cookies";
 import { safeConsole } from "@/lib/console";
 
@@ -323,6 +324,7 @@ export default function CheckoutPage() {
   };
 
   const [busy, setBusy] = useState(false);
+  const startingCheckout = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
@@ -809,7 +811,19 @@ export default function CheckoutPage() {
   /* ---- Core checkout starter ---- */
 
   const beginCheckout = async () => {
-    if (!action || !selectedItem) return;
+    if (!action || !selectedItem || startingCheckout.current || clientSecret) return;
+    if (A_PAYMENT) {
+      try {
+        const pending = readPendingCheckout(sessionStorage);
+        if (pending?.awaiting) {
+          router.push(`/payment-success?payment_intent=${encodeURIComponent(pending.reference)}`);
+          return;
+        }
+      } catch {
+        setError("Checkout storage is unavailable. Please enable session storage before continuing.");
+        return;
+      }
+    }
     setBusy(true);
     setError(null);
     setBillingFlowState(null); // Clear billing flow state at start
@@ -825,6 +839,7 @@ export default function CheckoutPage() {
       return;
     }
 
+    startingCheckout.current = true;
     try {
       // FREE
       if (A_FREE) {
@@ -863,10 +878,12 @@ export default function CheckoutPage() {
           window.location.href = redirectUrl;
           return;
         }
-        if (!secret || !String(secret).includes("_secret_")) {
+        const reference = referenceFromSecret(secret);
+        if (!reference) {
           throw new Error("Invalid PaymentIntent response");
         }
-
+        // Store the reference and basket item only, never the Stripe client secret.
+        rememberPendingCheckout(sessionStorage, reference, selectedItem.id);
         setClientSecret(secret);
         setMode("payment");
         setCurrency(
@@ -1106,6 +1123,7 @@ export default function CheckoutPage() {
         setQuoteExpired(true);
       }
     } finally {
+      startingCheckout.current = false;
       setBusy(false);
     }
   };
@@ -1194,6 +1212,8 @@ export default function CheckoutPage() {
 
   /* After PaymentIntent succeeds (one-time or billing down payment) */
   const handlePaymentSuccess = async () => {
+    // One-time payments are reconciled only after the verified result page loads.
+    if (A_PAYMENT) return;
     safeConsole.log("⚡ [CheckoutPage] handlePaymentSuccess called", {
       billingFlowState,
       isBillingFlow: billingFlowState?.isBillingFlow,

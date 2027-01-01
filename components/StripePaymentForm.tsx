@@ -1,7 +1,7 @@
 // /components/StripePaymentForm.tsx
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import {
   Elements,
@@ -25,6 +25,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { safeConsole } from "@/lib/console";
+import { classifyIntent, markAwaitingVerification } from "@/lib/payments/journey";
 
 const stripePublishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE;
 const stripeAccountId = process.env.NEXT_PUBLIC_STRIPE_ACCOUNT_ID;
@@ -123,6 +124,8 @@ function PaymentForm({
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successUI, setSuccessUI] = useState(false);
+  const [awaiting, setAwaiting] = useState(false);
+  const submitting = useRef(false);
   const [cardComplete, setCardComplete] = useState({
     number: false,
     expiry: false,
@@ -135,6 +138,8 @@ function PaymentForm({
   // 🔁 Reset UI whenever we switch between PaymentIntent and SetupIntent
   useEffect(() => {
     setSuccessUI(false);
+    setAwaiting(false);
+    submitting.current = false;
     setIsProcessing(false);
     setError(null);
     setAutoSubmittedOnce(false);
@@ -170,7 +175,7 @@ function PaymentForm({
 
   // Core processor used by both manual submit and auto-submit
   const processPayment = async (autoTriggered: boolean = false) => {
-    if (!stripe || !elements) return;
+    if (!stripe || !elements || submitting.current || awaiting || successUI) return;
 
     const hasSecretPart = clientSecret && clientSecret.includes("_secret_");
     const looksLikePI = clientSecret?.startsWith("pi_");
@@ -214,6 +219,7 @@ function PaymentForm({
       return;
     }
 
+    submitting.current = true;
     setIsProcessing(true);
     setError(null);
 
@@ -233,143 +239,48 @@ function PaymentForm({
       }
 
       if (isPayment) {
-        safeConsole.log(
-          "🔍 [StripePaymentForm] Starting Payment Confirmation:",
-          {
-            clientSecret: clientSecret
-              ? `${clientSecret.slice(0, 20)}...`
-              : "undefined",
-            paymentMethodId: paymentMethod?.id,
-            amount,
-            currency,
-            productName,
-            bookingId,
-            stripeAccountId: stripeAccountId || "undefined",
-          }
-        );
+        const reference = clientSecret.split("_secret_")[0];
+        const resultUrl = `/payment-success?payment_intent=${encodeURIComponent(reference)}`;
+        const verify = () => {
+          try { markAwaitingVerification(sessionStorage, reference); } catch {}
+          setAwaiting(true);
+          if (redirectOnSuccess) window.location.href = resultUrl;
+        };
 
+        // Once confirmation starts, an interrupted or redirected request is uncertain.
+        if (redirectOnSuccess) {
+          try { markAwaitingVerification(sessionStorage, reference); } catch {}
+        }
         const { error: submitError, paymentIntent } =
           await stripe.confirmCardPayment(clientSecret, {
             payment_method: paymentMethod!.id,
-            // return_url used by Stripe only for redirect-based flows (3DS etc.)
-            return_url: `${
-              window.location.origin
-            }/payment-success?amount=${toMajor(
-              amount!,
-              currency!
-            )}&currency=${currency}&product_name=${encodeURIComponent(
-              productName
-            )}&redirect_status=return${
-              bookingId ? `&bookingId=${bookingId}` : ""
-            }`,
+            return_url: `${window.location.origin}${resultUrl}`,
           });
-
-        safeConsole.log("🔍 [StripePaymentForm] Payment Confirmation Result:", {
-          submitError,
-          paymentIntent: paymentIntent
-            ? {
-                id: paymentIntent.id,
-                status: paymentIntent.status,
-                amount: paymentIntent.amount,
-                currency: paymentIntent.currency,
-              }
-            : null,
-        });
 
         if (submitError) {
-          safeConsole.error(
-            "❌ [StripePaymentForm] Payment Confirmation Error:",
-            {
-              error: submitError,
-              code: submitError.code,
-              message: submitError.message,
-              type: submitError.type,
-              clientSecret: clientSecret
-                ? `${clientSecret.slice(0, 20)}...`
-                : "undefined",
-              stripeAccountId: stripeAccountId || "undefined",
-            }
-          );
-          const message =
-            process.env.NODE_ENV === "production"
-              ? "Something went wrong"
-              : submitError.message || "Payment failed";
-          setError(message);
-          onError(message);
-          setIsProcessing(false);
-          return;
-        }
-
-        if (paymentIntent?.status === "succeeded") {
-          safeConsole.log("✅ [StripePaymentForm] Payment Succeeded:", {
-            paymentIntentId: paymentIntent.id,
-            status: paymentIntent.status,
-            amount: paymentIntent.amount,
-            currency: paymentIntent.currency,
-            productName,
-            bookingId,
-          });
-          setSuccessUI(true);
-          onSuccess();
-
-          if (redirectOnSuccess) {
-            const successUrl = `/payment-success?payment_intent=${
-              paymentIntent.id
-            }&amount=${toMajor(
-              amount!,
-              currency!
-            )}&currency=${currency}&product_name=${encodeURIComponent(
-              productName
-            )}&redirect_status=succeeded&payment_method=${paymentMethod!.id}${
-              bookingId ? `&bookingId=${bookingId}` : ""
-            }`;
-            safeConsole.log(
-              "🔍 [StripePaymentForm] Redirecting to success URL:",
-              successUrl
-            );
-            window.location.href = successUrl;
+          // One-time declines are verified before offering basket retry.
+          if (!redirectOnSuccess && submitError.type === "card_error") {
+            const message = submitError.message || "Your card could not be accepted. Check your details or use another card.";
+            setError(message);
+            onError(message);
+          } else {
+            verify();
           }
-
-          setIsProcessing(false);
           return;
         }
 
-        if (paymentIntent?.status === "requires_action") {
-          // 3DS or other next actions will be handled by Stripe (modal/redirect)
-          setIsProcessing(false);
-          return;
-        }
-
-        if (paymentIntent?.status === "processing") {
-          setSuccessUI(true);
-          onSuccess();
-
-          if (redirectOnSuccess) {
-            const processingUrl = `/payment-success?payment_intent=${
-              paymentIntent.id
-            }&amount=${toMajor(
-              amount!,
-              currency!
-            )}&currency=${currency}&product_name=${encodeURIComponent(
-              productName
-            )}&redirect_status=processing&payment_method=${
-              paymentMethod!.id
-            }${bookingId ? `&bookingId=${bookingId}` : ""}`;
-            window.location.href = processingUrl;
+        const outcome = classifyIntent(paymentIntent?.status);
+        if (outcome === "success") {
+          if (redirectOnSuccess) verify();
+          else {
+            setSuccessUI(true);
+            onSuccess();
           }
-
-          setIsProcessing(false);
           return;
         }
 
-        const message =
-          process.env.NODE_ENV === "production"
-          
-            ? "Something went wrong"
-            : `Payment status: ${paymentIntent?.status || "unknown"}`;
-        setError(message);
-        onError(message);
-        setIsProcessing(false);
+        // Processing, additional authentication, and unknown outcomes are not success.
+        verify();
         return;
       }
 
@@ -393,10 +304,7 @@ function PaymentForm({
         return;
       }
 
-      if (
-        setupIntent?.status === "succeeded" ||
-        setupIntent?.status === "processing"
-      ) {
+      if (setupIntent && classifyIntent(setupIntent.status) === "success") {
         safeConsole.log("✅ [StripePaymentForm] SetupIntent succeeded", {
           setupIntentId: setupIntent.id,
           status: setupIntent.status,
@@ -407,9 +315,8 @@ function PaymentForm({
         return;
       }
 
-      if (setupIntent?.status === "requires_action") {
-        // 3DS or MFA handled by Stripe
-        setIsProcessing(false);
+      if (classifyIntent(setupIntent?.status) === "pending") {
+        setAwaiting(true);
         return;
       }
 
@@ -421,10 +328,12 @@ function PaymentForm({
       onError(message);
       setIsProcessing(false);
     } catch (err: any) {
-      const message =
-        err?.message || "An unexpected error occurred. Please try again.";
+      setAwaiting(true);
+      const message = "We could not confirm the outcome. Check your payment history or contact us before trying again.";
       setError(message);
       onError(message);
+    } finally {
+      submitting.current = false;
       setIsProcessing(false);
     }
   };
@@ -448,6 +357,7 @@ function PaymentForm({
       elements &&
       !isProcessing &&
       !successUI &&
+      !awaiting &&
       clientSecret
     ) {
       // When auto-submitting after PaymentIntent, the card was just successfully used
@@ -505,6 +415,7 @@ function PaymentForm({
     isFormComplete,
     isProcessing,
     successUI,
+    awaiting,
     clientSecret,
     cardComplete,
     mode,
@@ -523,6 +434,7 @@ function PaymentForm({
       {onClose && (
         <div className="absolute top-4 right-4">
           <button
+            disabled={isProcessing || awaiting || successUI}
             onClick={onClose}
             className="p-2 rounded-full hover:bg-gray-100 transition-colors"
             title="Back to checkout"
@@ -653,6 +565,13 @@ function PaymentForm({
             </div>
           </div>
 
+          {awaiting && (
+            <div role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-gray-800">
+              Your payment or billing setup is awaiting confirmation. Do not submit another payment. Check your payment history or contact us for help.
+              <a className="block mt-2 text-blue-700 underline" href="/dashboard/payments">Payment history</a>
+            </div>
+          )}
+          {!stripe && <p role="status" className="text-sm text-gray-700">Secure payment is loading. If it remains unavailable, contact us before trying again.</p>}
           {error && (
             <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-[12px]">
               <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
@@ -682,14 +601,16 @@ function PaymentForm({
         <div className="space-y-4">
           <Button
             type="submit"
-            disabled={!stripe || isProcessing || !isFormComplete || successUI}
+            disabled={!stripe || isProcessing || !isFormComplete || successUI || awaiting}
             className={`w-full py-4 rounded-[12px] font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
               successUI
                 ? "bg-green-600 hover:bg-green-600"
                 : "bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
             } text-white`}
           >
-            {successUI ? (
+            {awaiting ? (
+              <span>Awaiting confirmation</span>
+            ) : successUI ? (
               <div className="flex items-center justify-center">
                 <CheckCircle className="w-5 h-5 mr-3" />
                 <span>
@@ -761,7 +682,12 @@ export default function StripePaymentForm({
     );
   }, [stripeAccountId]);
 
-  if (!elementsStripe) return null;
+  if (!elementsStripe) return (
+    <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4">
+      Secure payment is unavailable. Please contact us before trying again.
+      <button type="button" onClick={onClose} className="block mt-2 underline">Back to checkout</button>
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 export default function PaymentFailed() {
   return (
-    <Suspense>
+    <Suspense fallback={<p role="status" className="p-8 text-center">Checking your payment…</p>}>
       <PaymentFailedPage />
     </Suspense>
   );
