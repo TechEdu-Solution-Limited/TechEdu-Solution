@@ -243,34 +243,13 @@ const page = () => {
 
           <div className="mt-6 md:mt-12 space-y-4">
             <Link
-              href="/verify-certificate"
-              className="w-full inline-flex justify-center items-center bg-gray-200 text-[#011F72] font-semibold px-6 py-3 rounded-[10px] hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition"
-              aria-label="Enter Certificate ID to verify"
-            >
-              Enter Certificate ID{" "}
-              <span aria-hidden="true" className="ml-2">
-                →
-              </span>
-            </Link>
-
-            <Link
-              href="/support/verification"
+              href="/contact"
               className="w-full inline-flex justify-center items-center bg-gray-200 text-[#011F72] font-semibold px-6 py-3 rounded-[10px] hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition"
               aria-label="Request verification help"
             >
               Request Verification Help
             </Link>
 
-            <Link
-              href="/sample-validation-report"
-              className="w-full inline-flex justify-center items-center bg-gray-200 text-[#011F72] font-semibold px-6 py-3 rounded-[10px] hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition"
-              aria-label="View sample validation report"
-            >
-              View Sample Validation Report{" "}
-              <span aria-hidden="true" className="ml-2">
-                →
-              </span>
-            </Link>
           </div>
         </div>
       </section>
@@ -291,9 +270,9 @@ const page = () => {
         <div className="max-w-md mx-auto">
           <div className="mt-6 md:mt-12 space-y-4">
             <Link
-              href="/verify-certificate"
+              href="/training/catalog"
               className="w-full inline-flex justify-center items-center bg-gray-200 text-[#011F72] font-semibold px-6 py-3 rounded-[10px] hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition"
-              aria-label="Enter Certificate ID to verify"
+              aria-label="See certified programs"
             >
               See Certified Programs →
             </Link>
@@ -301,15 +280,15 @@ const page = () => {
             <Link
               href="/career-connect/employers"
               className="w-full inline-flex justify-center items-center bg-gray-200 text-[#011F72] font-semibold px-6 py-3 rounded-[10px] hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition"
-              aria-label="Request verification help"
+              aria-label="Explore CareerConnect for employers"
             >
               Explore CareerConnect for Employers →
             </Link>
 
             <Link
-              href="/sample-validation-report"
+              href="/contact"
               className="w-full inline-flex justify-center items-center bg-gray-200 text-[#011F72] font-semibold px-6 py-3 rounded-[10px] hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition"
-              aria-label="View sample validation report"
+              aria-label="Contact us for certificate support"
             >
               Contact Us for Certificate Support →
             </Link>

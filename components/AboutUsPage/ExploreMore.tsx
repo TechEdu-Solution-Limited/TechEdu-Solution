@@ -15,9 +15,9 @@ export default function ExploreMore() {
 
       <div className="flex flex-wrap justify-center gap-4 mb-10">
         {[
-          { text: "All Services", urlpath: "/career-connect" },
+          { text: "All Services", urlpath: "/pricing" },
           { text: "Start with a Tool", urlpath: "/tools/cv-builder" },
-          { text: "Partner with Us", urlpath: "#" },
+          { text: "Partner with Us", urlpath: "/contact" },
           { text: "Contact the Team", urlpath: "/contact" },
         ].map((text, idx) => (
           <Link

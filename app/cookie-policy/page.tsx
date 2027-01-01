@@ -50,7 +50,7 @@ export default function CookiePolicyPage() {
           <h2 className="text-xl font-semibold text-[#0D1140]">Other browser storage</h2>
           <ul className="list-disc space-y-2 pl-6">
             <li><strong>Consent:</strong> techedu.cookie-consent (local storage, choice expires after 180 days).</li>
-            <li><strong>Basket and checkout:</strong> cart (local storage), checkout.selection, checkout.preview and checkout.mode (session storage). These remember the items and options you select.</li>
+            <li><strong>Basket and checkout:</strong> cart (local storage), checkout.selection, checkout.preview and checkout.mode (session storage). These remember the items and options you select. checkout.pendingPayment stores the payment reference, basket item ID and whether confirmation is awaited, so checkout can verify the payment outcome before another attempt. It is kept for the browser tab session unless cleared when the matching payment is confirmed or fails. It does not store card details or the payment client secret.</li>
             <li><strong>CV builder and dashboard features:</strong> local storage can contain CV drafts, template preferences, onboarding completion, job drafts and recruitment workspace data. These support the features you use and may remain on the device until cleared or replaced; avoid using a shared browser for sensitive information.</li>
           </ul>
         </section>

@@ -6,9 +6,9 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 
 const navigationItems = [
-  { label: "Book a Discovery Call", href: "/book-call" },
-  { label: "Try Our Tools", href: "/tools" },
-  { label: "View Our Services", href: "/services" },
+  { label: "Book a Discovery Call", href: "/free-consultation" },
+  { label: "Try Our Tools", href: "/#smart-tools" },
+  { label: "View Our Services", href: "/pricing" },
   { label: "About the Company", href: "/about" },
 ];
 
@@ -86,10 +86,8 @@ export default function QuickNavigationLinks() {
             Book a free 15–30 minute discovery call with a member of our expert
             team.
           </p>
-          <Link href="/contact#contact-form">
-          <button className="bg-[#0D1140] text-white px-6 py-4 rounded-[8px] hover:bg-blue-700 transition-colors duration-200">
+          <Link href="/free-consultation" className="inline-block bg-[#0D1140] text-white px-6 py-4 rounded-[8px] hover:bg-blue-700 transition-colors duration-200">
             Book a Free Consultation
-          </button>
           </Link>
           {/* <div className="bg-white rounded-[10px] shadow-sm p-4 mb-6">
             <p className="text-gray-600 text-sm mb-4">

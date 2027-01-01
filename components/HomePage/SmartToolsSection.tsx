@@ -14,7 +14,7 @@ const tools = [
     image: "/assets/coaching.webp",
     alt: "Illustration of Scholarship Coach",
     title: "Scholarship Coach",
-    url: "/scholarship-coach",
+    url: "/tools/scholarship-coach",
     description: "Refine your story, proposal, and strategy to secure funding",
   },
   {
@@ -29,10 +29,11 @@ const tools = [
 export default function SmartTools() {
   return (
     <section
-      aria-labelledby="what-we-offer-heading"
+      id="smart-tools"
+      aria-labelledby="smart-tools-heading"
       className="py-20 px-4 md:px-16 text-gray-900"
     >
-      <h2 className="text-3xl md:text-5xl font-extrabold text-[#002647] mb-8">
+      <h2 id="smart-tools-heading" className="text-3xl md:text-5xl font-extrabold text-[#002647] mb-8">
         <span className="uppercase text-outline text-white">
           SMART TOOLS TO GET AHEAD
         </span>
@@ -58,19 +59,15 @@ export default function SmartTools() {
                 {tool.title}
               </h3>
               {/* </div> */}
-              <button
-                type="submit"
-                aria-label={`Learn more about ${tool.title}`}
-                className="text-[#011F72] hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#011F72] rounded flex items-center justify-between w-full"
-              >
-                <p className="text-sm text-gray-700 w-[16rem] text-left">
+              <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+                <p className="text-sm text-gray-700 flex-1 min-w-0 text-left">
                   {tool.description}
                 </p>
-                <Link href={tool.url} className="flex items-center gap-2">
-                  <p className="font-bold">Try it</p>
-                  <ArrowRight className="w-5 h-5" />
+                <Link href={tool.url} aria-label={`Try ${tool.title}`} className="flex shrink-0 items-center gap-2 rounded text-[#011F72] hover:text-blue-800 focus-visible:ring-2 focus-visible:ring-[#011F72]">
+                  <span className="font-bold">Try it</span>
+                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
                 </Link>
-              </button>
+              </div>
             </div>
           </div>
         ))}

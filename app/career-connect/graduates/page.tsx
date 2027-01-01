@@ -315,7 +315,7 @@ export default function ForGraduates() {
               title: "Application Tracker (Beta)",
               desc: "Monitor your submitted roles and feedback",
               image: "",
-              url: "#",
+              url: null,
               action: "Coming Soon",
             },
           ].map((item, idx) => (
@@ -332,13 +332,19 @@ export default function ForGraduates() {
                 </h4>
                 <p className="text-gray-700 text-sm">{item.desc}</p>
               </div>
-              <Link
-                href={item.url}
-                className="inline-block self-end bg-blue-500 hover:text-blue-400 text-white text-sm font-medium px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800"
-                aria-label={item.action}
-              >
-                {item.action}
-              </Link>
+              {item.url ? (
+                <Link
+                  href={item.url}
+                  className="inline-block self-end bg-blue-500 hover:text-blue-400 text-white text-sm font-medium px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800"
+                  aria-label={item.action}
+                >
+                  {item.action}
+                </Link>
+              ) : (
+                <span className="self-end rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700">
+                  {item.action}
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -452,7 +458,7 @@ export default function ForGraduates() {
                   text: "Create Your CareerConnect Profile",
                   href: "/register",
                 },
-                { text: "Try the CV Builder", href: "/create-resume" },
+                { text: "Try the CV Builder", href: "/tools/cv-builder" },
                 {
                   text: "Book a Discovery Call",
                   href: "/free-consultation",

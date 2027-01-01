@@ -230,7 +230,7 @@ export default function CareerConnect() {
       />
       <div className="flex justify-center gap-4 -mt-[2.3rem] mb-12">
         <Link
-          href="/employers/register"
+          href="/register"
           className="bg-[#0D1140] hover:text-blue-400 text-white px-6 py-3 rounded text-[1rem] font-medium transition"
         >
           Create Employer Account →
@@ -277,7 +277,7 @@ export default function CareerConnect() {
               title: "CV Builder",
               desc: "Helps candidates submit professional, polished CVs",
               image: "",
-              url: "#",
+              url: "/tools/cv-builder",
               action: "Try It →",
             },
             {
@@ -285,15 +285,15 @@ export default function CareerConnect() {
               title: "Mock Interview Coaching",
               desc: "Prepares graduates before your interview",
               image: "",
-              url: "#",
-              action: "Explore Now →",
+              url: "/career-development",
+              action: "Explore Coaching →",
             },
             {
               icon: <LuPackage size={45} />,
               title: "Package Estimator",
               desc: "Helps employers bundle hiring + training + dashboard",
               image: "",
-              url: "#",
+              url: null,
               action: "Coming Soon",
             },
           ].map((item, idx) => (
@@ -310,13 +310,19 @@ export default function CareerConnect() {
                 </h4>
                 <p className="text-gray-700 text-sm">{item.desc}</p>
               </div>
-              <Link
-                href={item.url}
-                className="inline-block self-end bg-blue-500 hover:text-blue-400 text-white text-sm font-medium px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800"
-                aria-label={item.action}
-              >
-                {item.action}
-              </Link>
+              {item.url ? (
+                <Link
+                  href={item.url}
+                  className="inline-block self-end bg-blue-500 hover:text-blue-400 text-white text-sm font-medium px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800"
+                  aria-label={item.action}
+                >
+                  {item.action}
+                </Link>
+              ) : (
+                <span className="self-end rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700">
+                  {item.action}
+                </span>
+              )}
             </div>
           ))}
         </div>

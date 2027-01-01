@@ -23,6 +23,7 @@ The existing authentication cookies are JS-accessible and userData contains pers
 | cookieConsent | localStorage, legacy indefinite | Removed; old yes/no records did not control integrations. |
 | cart | localStorage, until cleared/replaced | Basket; now only written for a non-empty basket after hydration. |
 | checkout.selection, checkout.preview, checkout.mode | sessionStorage, tab/browser session | Restore checkout selection and preview. |
+| checkout.pendingPayment (added in TES-FE-009; documented in TES-FE-011) | sessionStorage, tab/browser session; matching record removed on verified terminal outcome | Store Stripe payment reference, selected basket item ID, and awaiting-verification flag for checkout reconciliation. No card details or Stripe client secret stored. |
 | pendingSetupPayload | localStorage, read/remove on billing-complete; writer not found in reviewed search | Billing flow; confirm ownership, content and lifetime. |
 | cvId, cvDraftId, cv-builder-data, cv-builder-state, cv-builder-personal-info | localStorage, no common TTL found | CV editing/draft recovery and account-related work; some include personal data. |
 | cv_template_config_* | localStorage | User template customisation. |

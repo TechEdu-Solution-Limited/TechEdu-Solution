@@ -170,7 +170,7 @@ const page = () => {
           })}
         </div>
         <Link
-          href="/training/certification"
+          href="/training/certifications"
           className="bg-gray-200 hover:bg-gray-300 flex justify-center w-fit mx-auto mt-12 text-[#011F72] px-6 py-3 rounded text-[1rem] font-medium transition"
         >
           Learn How Certification Works →

@@ -170,12 +170,12 @@ export default function NotFound() {
         {/* Footer */}
         <div className="mt-16 pt-8 border-t border-gray-200">
           <p className="text-gray-500 text-sm">
-            Need help? Contact our support team at{" "}
+            Need help?{" "}
             <a
-              href="mailto:support@techedu.com"
+              href="/contact"
               className="text-blue-600 hover:text-blue-700 underline"
             >
-              support@techedu.com
+              Contact our team
             </a>
           </p>
         </div>
