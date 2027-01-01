@@ -13,9 +13,6 @@ export default function CorporateServicePrice({ presentation, amount, originalAm
   if (presentation.kind === "enquiry") {
     return <span className="text-sm font-semibold text-gray-700">Contact us for pricing</span>;
   }
-  if (presentation.kind === "free") {
-    return <span className="text-lg font-bold text-green-600">Free</span>;
-  }
   return (
     <div className="flex flex-col gap-1">
       {discount > 0 && (
